@@ -2,6 +2,8 @@
 .vscode/
 .vs/
 .claude/
+.unity/
+node_modules/
 
 # Unity generated folders
 [Ll]ibrary/

@@ -1,0 +1,50 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl teabag_fold
+Kd 0.8471 0.8039 0.6902
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_bag
+Kd 0.9373 0.9020 0.8157
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_leaves
+Kd 0.4784 0.3529 0.1804
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_staple
+Kd 0.6039 0.6275 0.6510
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_string
+Kd 0.9608 0.9412 0.8941
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_tag
+Kd 0.7882 0.3098 0.2392
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl teabag_label
+Kd 0.9608 0.9412 0.8941
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

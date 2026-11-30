@@ -1,5 +1,5 @@
 /* ============================================================
-   皖萱的家 · 主题变量 + 页面基础（theme.css）
+   附带原住户一名 · 主题变量 + 页面基础（theme.css）
    ------------------------------------------------------------
    本文件里只有「样式变量」和「页面基础规则」，不含任何具体界面的规则：
      1) 三套主题变量：room（默认）/ cocoa / cream，按 T 键循环
@@ -54,7 +54,7 @@
   /* 结局单独一套遮罩：选项层只要压暗一点，结局要把整个画面收下来，
      所以这里比 --scrim 深得多，但仍然保持暖调而不是纯黑。 */
   --ending-scrim: linear-gradient(180deg, rgba(58, 40, 28, 0.46) 0%, rgba(42, 28, 18, 0.78) 100%);
-  --ending-accent: #C9606F;          /* 草莓粉只在这里出现 */
+  --ending-accent: #D9A441;          /* 纸灯的光只在这里出现 */
 
   /* 结构组 */
   --panel-backdrop: none;
@@ -88,7 +88,7 @@
   --choice-text: #FFF1E6;
   --scrim: radial-gradient(ellipse at center, rgba(28, 18, 17, 0.72) 0%, rgba(18, 11, 10, 0.94) 100%);
   --ending-scrim: radial-gradient(ellipse at center, rgba(28, 18, 17, 0.72) 0%, rgba(18, 11, 10, 0.94) 100%);
-  --ending-accent: #F0A9B8;
+  --ending-accent: #F0C77E;
 
   --panel-backdrop: blur(14px) saturate(1.25);
   --panel-radius: 26px;
@@ -121,7 +121,7 @@
   --choice-text: #4A3733;
   --scrim: radial-gradient(ellipse at center, rgba(90, 62, 58, 0.55) 0%, rgba(60, 38, 35, 0.86) 100%);
   --ending-scrim: radial-gradient(ellipse at center, rgba(90, 62, 58, 0.55) 0%, rgba(60, 38, 35, 0.86) 100%);
-  --ending-accent: #C9606F;
+  --ending-accent: #D9A93F;
 
   --panel-backdrop: blur(14px) saturate(1.25);
   --panel-radius: 26px;

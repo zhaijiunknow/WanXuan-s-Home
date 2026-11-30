@@ -101,6 +101,27 @@ public class UiSettings
     /// <summary>立绘饱和度，0..1.6（1 = 原样，0 = 黑白）。</summary>
     public float portraitSaturation = 1f;
 
+    /* ------------------------------------------------------------------
+       下面五条是桌面菜单的设置页（WebUI/settings/）加的。
+       旧的设置页（WebUI/animus/）不认识它们，发 settings.changed 时不会带上，
+       所以 WebSettingsChannel 对这五条是"发了才改、没发就保持原值"。
+       ------------------------------------------------------------------ */
+
+    /// <summary>文字特效的强度：off / soft / full。只影响网页（FxText.level），Unity 这边不用它。</summary>
+    public string textFx = "full";
+
+    /// <summary>垂直同步。</summary>
+    public bool vsync = true;
+
+    /// <summary>帧率上限：30 / 60 / 120。垂直同步开着时，实际帧率由显示器决定。</summary>
+    public int fpsLimit = 60;
+
+    /// <summary>画面亮度，0.5..1.5（1 = 原样）。**现在只存不用**，还没有东西读它。</summary>
+    public float brightness = 1f;
+
+    /// <summary>立绘外观：模型文件夹名（yui-sister / yui-origin / yui-lolita）。**现在只存不用**，游戏里还不会换模型。</summary>
+    public string portraitModel = "yui-sister";
+
     /// <summary>当前设置的副本。用来做"以谁为基线"的比较，避免把引用传出去被改坏。</summary>
     public UiSettings Clone()
     {
@@ -117,7 +138,12 @@ public class UiSettings
             animusThemeMode = animusThemeMode,
             portraitVisible = portraitVisible,
             portraitBrightness = portraitBrightness,
-            portraitSaturation = portraitSaturation
+            portraitSaturation = portraitSaturation,
+            textFx = textFx,
+            vsync = vsync,
+            fpsLimit = fpsLimit,
+            brightness = brightness,
+            portraitModel = portraitModel
         };
     }
 }

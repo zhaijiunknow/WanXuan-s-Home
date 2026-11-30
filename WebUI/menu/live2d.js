@@ -6,7 +6,7 @@
    而且悬停菜单项 → 她换表情是同页面直接调，不用走桥接、没有延迟。
 
    配置基线来自 D:\NekoClaw\PersonalPage\index.html 里一份**跑通过的**
-   同模型配置（那边模型放在 l2ds/宅久/，这边由 WebUiServer 挂在 /models/ 下）。
+   配置（那边用的是上一版的模型；这边由 WebUiServer 把 Assets/Live2D/Yui/ 挂在 /models/ 下）。
 
    ## 前提：必须通过 Unity 的 WebUiServer 打开本页
    oh-my-live2d 要用 fetch 读 .moc3，而 file:// 下 CEF 一律拒绝
@@ -32,12 +32,14 @@ window.MenuCharacter = (function () {
 
        实测记录（别用推理，这个参数的语义和直觉不一致）：
          [820, 220] @0.30  她的脸落在画面右侧约 88% 处，身体被右边缘切掉
-         [700, 120] @0.30  当前：往左、往上一点
+         [700, 120] @0.30  上一版模型用的值。换成 YUI 之后她的耳朵和帽子
+                           压住了右上角那块读数（章节 / 已读两行）
+         [700, 215] @0.30  当前（yui-sister）：往下挪到读数下面
 
        ⚠ 这一套是**主菜单的构图**（半身），别为了"看得见她整个人"改它 ——
        全身只在「设置 → 立绘」那一页用，由 FRAMING 那一层临时切过去
        （见下面「取景」那段），退出来还是这一套。 */
-    position: [700, 120],
+    position: [700, 215],
 
     /* 整体缩放。setScale(t, t) 是等比的，改它不会把人物拉变形。
        0.30 是**半身**的比例：值越大，画面里剩下的越少。
@@ -687,8 +689,6 @@ window.MenuCharacter = (function () {
         'x' + Math.round(window.innerHeight * TUNING.heightRatio)
       );
 
-      // 头顶光圈的循环。等模型就绪后再起，所以延迟一点。
-      window.setTimeout(startGlow, 800);
       return true;
     } catch (error) {
       lastError = error;
@@ -730,9 +730,14 @@ window.MenuCharacter = (function () {
     return true;
   }
 
-  /** 模型地址。由 WebUiServer 把 Assets/Live2D/宅久运行文件/ 挂在 /models/ 下。 */
+  /* 用哪一套 YUI。三套（yui-sister / yui-origin / yui-lolita）是同一个人的三套外观，
+     文件夹名和 model3.json 的名字相同。现在写死第一套；
+     外观选择做进设置页之后，这里改成读设置（见 UI_DESIGN.md 5.3）。 */
+  var MODEL_ID = 'yui-sister';
+
+  /** 模型地址。由 WebUiServer 把 Assets/Live2D/Yui/ 挂在 /models/ 下。 */
   function modelPath() {
-    return '/models/2-3.model3.json';
+    return '/models/' + MODEL_ID + '/' + MODEL_ID + '.model3.json';
   }
 
   function buildOptions() {
@@ -807,7 +812,7 @@ window.MenuCharacter = (function () {
 
       models: [
         {
-          name: '宅久',
+          name: MODEL_ID,
           path: modelPath(),
           // 全部用上面按视口比例算出来的值，不要再用绝对像素 ——
           // 直接用 TUNING 里的绝对像素值（舞台尺寸固定，不需要按视口比例换算）。
@@ -823,130 +828,6 @@ window.MenuCharacter = (function () {
         }
       ]
     };
-  }
-
-  /* ============================================================
-     头顶光圈的呼吸循环（发光循环）
-     ------------------------------------------------------------
-     为什么不用库的动作系统：`2-3.model3.json` 里**没有 Motions 段**，
-     一个动作文件都没引用，所以运行时**装不上**那 4 个 motion3.json。
-     而 `expressions/发光循环.exp3.json` 只是把 Param54 设成 0（Add）——
-     等于什么都不做。所以"发光循环"这个名字在两处都拿不到效果。
-
-     但这条循环本身极简单，来自 发光循环.motion3.json：
-         Segments: [0, (0,0), (0.667,0), (2,1)]
-     即 Param54 在前 1/3 周期保持 0，后 2/3 线性升到 1，然后归零重来。
-
-     所以直接按同一条曲线驱动参数即可 —— 而且周期由我们定，
-     "间隔长一点"就是一个数字，不用去改模型资产。
-
-     改 periodSeconds 即可：越大，她头顶的光涨得越慢、间隔越长。
-     ============================================================ */
-  var GLOW = {
-    paramId: 'Param54',
-    periodSeconds: 6,     // 原来动作里是 2 秒；这里放慢到 6 秒
-    flatFraction: 0.3333, // 前 1/3 保持 0（对应原曲线 0.667 / 2）
-    enabled: true
-  };
-
-  /** 取 Cubism 的核心模型（设参数用）。 */
-  function currentCoreModel() {
-    var model = currentModel();
-    if (!model) {
-      return null;
-    }
-
-    try {
-      return model.internalModel && model.internalModel.coreModel
-        ? model.internalModel.coreModel
-        : null;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  /** 按曲线把 Param54 推到当前应有的值。 */
-  function tickGlow() {
-    if (!GLOW.enabled || !initialized) {
-      return;
-    }
-
-    var core = currentCoreModel();
-    if (!core || typeof core.setParameterValueById !== 'function') {
-      return;
-    }
-
-    var phase = (window.performance.now() / 1000) % GLOW.periodSeconds / GLOW.periodSeconds;
-    var value = phase < GLOW.flatFraction
-      ? 0
-      : (phase - GLOW.flatFraction) / (1 - GLOW.flatFraction);
-
-    try {
-      core.setParameterValueById(GLOW.paramId, value);
-    } catch (error) {
-      // 参数名不存在就算了，不要刷屏
-    }
-  }
-
-  /* 挂载状态。不用定时器 —— 定时器会被库自己的更新循环覆盖掉。 */
-  var glowAttached = false;
-  var glowRetry = null;
-
-  /**
-   * 把 tickGlow 挂到库的 beforeModelUpdate 事件上。
-   *
-   * ⚠ 时机是关键。库的 InternalModel.update() 顺序是：
-   *     emit('afterMotionUpdate')
-   *     saveParam()
-   *     expressionManager.update()      ← 表情在这里写参数
-   *     updateFocus() / 自然动作 / physics / pose
-   *     emit('beforeModelUpdate')       ← 只有这之后写的值不会被覆盖
-   *     coreModel.update()              ← 参数在这里被读走并生效
-   *
-   * 所以：
-   *   - 用 setInterval 每 16ms 写 → 写进去就被覆盖，表现是"完全没效果"
-   *   - 挂 afterMotionUpdate → 会被紧跟着的表情更新覆盖
-   *   - 挂 beforeModelUpdate → 正确 ✓
-   *
-   * 模型实例要等加载完才有，所以挂不上就重试。
-   */
-  function attachGlow() {
-    if (glowAttached || !GLOW.enabled) {
-      return true;
-    }
-
-    var model = currentModel();
-    var internalModel = model && model.internalModel;
-
-    if (!internalModel || typeof internalModel.on !== 'function') {
-      return false;
-    }
-
-    internalModel.on('beforeModelUpdate', tickGlow);
-    glowAttached = true;
-
-    console.log('[VN:live2d] 头顶光圈循环已挂到 beforeModelUpdate：' + GLOW.paramId +
-      '，周期 ' + GLOW.periodSeconds + ' 秒');
-
-    return true;
-  }
-
-  function startGlow(attempt) {
-    if (glowAttached) {
-      return;
-    }
-
-    if (attachGlow()) {
-      return;
-    }
-
-    var n = attempt || 0;
-    if (n > 40) {
-      console.warn('[VN:live2d] 光圈循环挂载失败：10 秒内没拿到 internalModel。');
-      return;
-    }
-
-    glowRetry = window.setTimeout(function () { startGlow(n + 1); }, 250);
   }
 
   /**
@@ -1023,8 +904,8 @@ window.MenuCharacter = (function () {
    * 两条都不行就返回 false 并打一次日志 —— 不静默失败，否则排查起来
    * 会以为是"悬停没触发"，而实际是接口名不对。
    *
-   * 模型里的表情名（来自 2-3.model3.json）：
-   *   发光循环 / 困困眼 / 死鱼眼 / 空虚眼
+   * 表情名来自模型自己的 model3.json。三套 YUI 共有的只有四个：
+   *   neutral_by / neutral_bzy / neutral_xxy / neutral_yyy（见 boot.js 的 FACE）
    */
   function setExpression(name) {
     var want = name || null;

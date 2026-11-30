@@ -124,6 +124,12 @@ public class WebSettingsChannel : MonoBehaviour
         // 所以：往 UiSettings 加字段时，**这里必须一起加**。
         // 漏了的话它会被写成 0（bool 是 false），而且不报任何错 ——
         // 表现就是"立绘突然不见了"这种查半天查不到的地方。
+        //
+        // 例外是桌面菜单的设置页加的那五条（textFx / vsync / fpsLimit / brightness / portraitModel）：
+        // 旧的设置页不认识它们、不会发，所以对它们是"消息里有这个键才改"。
+        // 有没有只能看原始 JSON —— JsonUtility 解出来的 bool 分不清"发了 false"和"没发"。
+        var now = UiSettingsStore.Current;
+
         UiSettingsStore.ApplyFrom(new UiSettings
         {
             textSpeed = payload.textSpeed,
@@ -137,13 +143,23 @@ public class WebSettingsChannel : MonoBehaviour
             portraitBrightness = payload.portraitBrightness,
             portraitSaturation = payload.portraitSaturation,
             animusTheme = payload.animusTheme,
-            animusThemeMode = payload.animusThemeMode
+            animusThemeMode = payload.animusThemeMode,
+            textFx = HasKey(json, "textFx") ? payload.textFx : now.textFx,
+            vsync = HasKey(json, "vsync") ? payload.vsync : now.vsync,
+            fpsLimit = HasKey(json, "fpsLimit") ? payload.fpsLimit : now.fpsLimit,
+            brightness = HasKey(json, "brightness") ? payload.brightness : now.brightness,
+            portraitModel = HasKey(json, "portraitModel") ? payload.portraitModel : now.portraitModel
         });
 
         // 回一条确认。这不是多余的：界面上显示的是"44%"这种二次加工过的值，
         // 让 C# 把钳制后的真值发回去，界面才不会自己算出一套和存档不一致的数。
         // 网页收到 settings.apply 只会刷新显示、不会再回发，所以这个环不会自激。
         Push();
+    }
+
+    private static bool HasKey(string json, string key)
+    {
+        return json.IndexOf("\"" + key + "\"", StringComparison.Ordinal) >= 0;
     }
 
     [Serializable]
@@ -180,6 +196,13 @@ public class WebSettingsChannel : MonoBehaviour
         /// 也就是"跟随时间/进度选了没用，重开就变回固定"。
         /// </summary>
         public string animusThemeMode;
+
+        /* 下面五条只有桌面菜单的设置页会发，见 HandleChanged 里的说明。 */
+        public string textFx;
+        public bool vsync;
+        public int fpsLimit;
+        public float brightness;
+        public string portraitModel;
     }
 
     [Serializable]

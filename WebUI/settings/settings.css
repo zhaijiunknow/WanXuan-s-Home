@@ -1,0 +1,178 @@
+/* ============================================================
+   settings.css —— 设置页（试验）
+   ------------------------------------------------------------
+   尺寸按 1920x1080 写，由 stage.js 等比缩放。
+   颜色只有四种：纸、墨、朱红，加上当前这一页的茶色（--tea，由 settings.js 换）。
+   ============================================================ */
+
+@font-face { font-family: "Anton"; src: url("Anton.ttf") format("truetype"); }
+
+:root {
+  --paper: #F1E7D0;
+  --ink: #1B1510;
+  --mark: #D4502F;
+  --tea: #96472A;
+  --fx-red: #D4502F;
+}
+
+html, body { background: transparent; }
+body.no-host { background: #0f0c09; }
+
+#stage { color: var(--ink); overflow: hidden; }
+
+/* 整个设置页装在 #settings 里。嵌在桌面主菜单里时平时是关着的（见 settings.js 的 open / close）。 */
+#settings { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: opacity 260ms ease; }
+#settings.closed { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 260ms ease, visibility 0s linear 260ms; }
+#plane { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#plane text { font-family: "Anton", Impact, sans-serif; }
+#plane .big-cjk { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-weight: 900; }
+#plane .dial-no { font-size: 22px; text-anchor: middle; }
+#liquid, #liquid-back { fill: var(--tea); transition: fill 320ms ease; }
+
+/* ---------- 圆窗里的替身 ---------- */
+#window { position: absolute; left: 668px; top: 228px; width: 584px; height: 584px; border-radius: 50%; overflow: hidden; background: #2a231c; }
+#window img, #win-tea { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#win-bag { transition: transform 260ms cubic-bezier(.3, .9, .4, 1); filter: brightness(1.25); }
+#win-tea polygon { transition: fill 260ms ease; }
+body.hosted #window { display: none; }
+
+/* ---------- 拖动用的几块看不见的抓手 ---------- */
+/* 圆窗（滚轮）和纸签（上下拖）。纸签的位置由 settings.js 跟着茶包算。 */
+#window-hit { position: absolute; left: 668px; top: 228px; width: 584px; height: 584px; border-radius: 50%; }
+#bag-grip { position: absolute; left: 0; top: 0; width: 100px; height: 110px; cursor: grab; touch-action: none;
+            transition: transform 260ms cubic-bezier(.3, .9, .4, 1); }
+/* 左边的大数字（左右拖）。 */
+#big-hit { position: absolute; left: 16px; top: 236px; width: 520px; height: 570px; cursor: ew-resize; touch-action: none; }
+/* 表盘（绕着转）。 */
+#dial-hit { cursor: grab; touch-action: none; }
+
+body.dragging-value, body.dragging-value * { cursor: grabbing !important; user-select: none; }
+body.dragging-value #bag-grip { transition: none; }
+
+#page-title { position: absolute; left: 44px; top: 30px; font-size: 24px; letter-spacing: 12px; }
+
+/* ---------- 右边：纯文字，被液面切成两色 ----------
+   两层内容一模一样（settings.js 同时往两层里填），各自按液面裁一半：
+   墨色那层只留液面以上，纸色那层只留液面以下。裁切的形状每帧由 settings.js 写进 clip-path。 */
+.side { position: absolute; left: 1340px; top: 0; width: 580px; height: 1080px; padding: 44px 44px 0; --bob: 1; }
+#side-ink { --layer: #1B1510; --lum: 40%; color: var(--layer); }
+/* 水里那层压在茶色上，特效文字的红和蓝要换成浅的，否则看不清。 */
+#side-paper { --layer: #F1E7D0; --lum: 82%; color: var(--layer); --fx-red: #FFB7A0; --fx-blue: #C4DCFF; --fx-gold: #FFE2A0; }
+
+.side button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+
+/* 浸在水里的东西会漂。--bob 平时是 1，水面晃的时候 settings.js 会把它调大。 */
+@keyframes s-float {
+  0%, 100% { transform: translate(0, calc(var(--bob) * -5px)) rotate(calc(var(--bob) * -0.5deg)); }
+  50% { transform: translate(calc(var(--bob) * 4px), calc(var(--bob) * 5px)) rotate(calc(var(--bob) * 0.7deg)); }
+}
+.afloat { animation: s-float var(--float-time, 3.8s) ease-in-out var(--float-from, 0s) infinite; transform-origin: 30% 50%; }
+
+/* ---------- 进出场 ---------- */
+/* 往上漂出屏幕（漂走的是旧内容的替身，见 settings.js 的 floatAway）。 */
+@keyframes float-away { to { transform: translateY(var(--away, -600px)) rotate(-2.5deg); } }
+/* 选择器前面带 .side 是为了压过 .s-name 自己的 position: relative。 */
+.side .s-ghost { position: absolute; margin: 0; pointer-events: none; animation: float-away 460ms cubic-bezier(.55, 0, .9, .5) forwards; }
+.s-ghost .ice, .s-ghost .ice-block, .s-ghost.ice-block { animation: none !important; }
+
+/* 像冰块一样落进来：从屏幕上方掉下来，扎进去一点，浮上来，晃两下停住。 */
+@keyframes ice-drop {
+  0%   { transform: translateY(-560px) rotate(-11deg); }
+  50%  { transform: translateY(26px) rotate(4deg); }
+  68%  { transform: translateY(-12px) rotate(-2deg); }
+  84%  { transform: translateY(5px) rotate(0.8deg); }
+  100% { transform: none; }
+}
+/* .ice 是项名里每个字（或整块）外面的那层壳；.ice-block 是右边的一整行。--drop 是它开始落的时刻。 */
+.ice { display: inline-block; animation: ice-drop 660ms cubic-bezier(.35, .7, .45, 1) var(--drop, 0ms) both; }
+.ice-block, .afloat.ice-block { animation: ice-drop 660ms cubic-bezier(.35, .7, .45, 1) var(--drop, 0ms) both; }
+
+/* ---------- 换页 ---------- */
+.s-tabs { display: flex; gap: 34px; height: 46px; font-size: 26px; letter-spacing: 6px; }
+.s-tabs button { opacity: 0.5; padding-bottom: 6px; border-bottom: 5px solid transparent; }
+.s-tabs button.on { opacity: 1; font-weight: 900; border-bottom-color: var(--mark); }
+
+/* ---------- 项名：每一项的名字自己会动，动法就是这一项的意思 ---------- */
+.s-name-box { height: 246px; display: flex; align-items: flex-end; padding-bottom: 10px; }
+.s-name { display: inline-block; position: relative; font-weight: 900; line-height: 1.05; white-space: nowrap; transform-origin: left bottom;
+          transition: letter-spacing 260ms ease, opacity 220ms ease, transform 300ms cubic-bezier(.3, .9, .4, 1); }
+.s-name .ch { display: inline-block; transition: font-size 220ms cubic-bezier(.3, .9, .4, 1); }
+.s-name .blk { display: inline-block; position: relative; }
+
+/* 音量类：越响字越大，而且一个字接一个字地跳 */
+@keyframes name-beat { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--beat) * -70px)) scale(calc(1 + var(--beat))); } }
+.shape-swell .ch { transform-origin: 50% 100%; animation: name-beat 0.8s ease-in-out infinite; animation-delay: calc(var(--i) * 0.13s); }
+
+/* 自动间隔：四个字轮流亮，换一个字的间隔就是设置的间隔（动画由 settings.js 逐字写） */
+@keyframes name-turn { 0% { opacity: 1; } 25%, 100% { opacity: 0.2; } }
+.shape-gap .ch { opacity: 0.2; }
+
+/* 全屏：关 = 缩在一个小窗框里；开 = 撑满一整行。两种状态下字都在轻轻起伏 */
+.shape-stretch.is-off { transform: scale(0.56); outline: 7px solid currentColor; outline-offset: 16px; }
+.shape-stretch .ch { animation: fx-wave 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.5s); }
+
+/* 垂直同步：关 = 上下两半错开，还在不停地跳（画面撕裂）；开 = 两半对齐，一起缓缓起伏 */
+.shape-tear { color: transparent; }
+.shape-tear::before, .shape-tear::after { content: attr(data-text); position: absolute; left: 0; top: 0; color: var(--layer); }
+.shape-tear::before { clip-path: inset(0 -60px 52% -60px); }
+.shape-tear::after { clip-path: inset(48% -60px 0 -60px); }
+@keyframes tear-top { 0% { transform: translateX(-18px); } 30% { transform: translateX(-6px); } 55% { transform: translateX(-26px); } 80% { transform: translateX(-12px); } }
+@keyframes tear-bottom { 0% { transform: translateX(18px); } 30% { transform: translateX(24px); } 55% { transform: translateX(8px); } 80% { transform: translateX(20px); } }
+@keyframes tear-sync { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-5px); } }
+.shape-tear::before, .shape-tear::after { animation: tear-sync 1.8s ease-in-out infinite; }   /* 开着：两半一起动，对得严丝合缝 */
+.shape-tear.is-off::before { animation: tear-top 0.7s steps(1) infinite; }
+.shape-tear.is-off::after { animation: tear-bottom 0.7s steps(1) infinite; }
+
+/* 帧率上限：来回滑，帧率低就一格一格跳（动画由 settings.js 写） */
+@keyframes name-slide { from { transform: translateX(0); } to { transform: translateX(110px); } }
+
+/* 亮度：越暗越淡，一道暗影从左到右扫过去 */
+@keyframes name-sheen { 0%, 55%, 100% { opacity: 1; } 28% { opacity: 0.3; } }
+.shape-light .ch { animation: name-sheen 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+
+/* 饱和度：每个字一种颜色，饱和度就是设置的值；拉到 0 全是灰的 */
+.shape-sat .ch { color: hsl(calc(335 + var(--i) * 50), calc(var(--sat) * 80%), var(--lum));
+                    animation: fx-wave 1.9s ease-in-out infinite; animation-delay: calc(var(--i) * -0.22s); }
+
+/* 显示立绘：开 = 实心，轻轻地动；关 = 只剩一圈轮廓，不动 */
+.shape-hollow .ch { animation: fx-tremble 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * -0.5s); }
+.shape-hollow.is-off { color: transparent; -webkit-text-stroke: 3px var(--layer); }
+.shape-hollow.is-off .ch { animation: none; }
+
+/* 外观：三套各一种字样 */
+.shape-outfit[data-look="1"] { color: transparent; -webkit-text-stroke: 3px var(--layer); text-shadow: 7px 7px 0 var(--layer); }
+.shape-outfit[data-look="2"] { transform: skewX(-12deg); text-decoration: underline; text-decoration-thickness: 8px; text-underline-offset: 12px; }
+.shape-outfit .ch { animation: fx-tremble 3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s); }
+
+.s-name .type-caret { display: inline-block; width: 0.08em; height: 0.9em; margin-left: 0.06em; background: var(--mark); vertical-align: -0.08em; animation: caret-blink 0.9s steps(1) infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* ---------- 这一项的选项 / 单位 ---------- */
+.s-chips { height: 60px; display: flex; align-items: center; gap: 30px; font-size: 26px; letter-spacing: 4px; }
+.s-chips button { opacity: 0.5; padding-bottom: 4px; border-bottom: 4px solid transparent; }
+.s-chips button.on { opacity: 1; font-weight: 900; border-bottom-color: currentColor; }
+.s-chips .unit { opacity: 0.7; }
+
+/* ---------- 这一页的几项 ---------- */
+.s-rows { margin-top: 14px; }
+.s-row { position: relative; display: flex; align-items: baseline; height: 76px; font-size: 34px; letter-spacing: 4px; cursor: pointer; }
+.s-row .lb, .s-row .vl { opacity: 0.55; }
+.s-row .vl { margin-left: auto; padding-left: 36px; cursor: ew-resize; touch-action: none; font: 44px "Anton", "Microsoft YaHei", sans-serif; letter-spacing: 1px; }
+.s-row.on { font-weight: 900; }
+.s-row.on .lb, .s-row.on .vl { opacity: 1; }
+.s-row.on::before { content: ""; position: absolute; left: -30px; top: 16px; width: 16px; height: 16px; background: var(--mark); }
+
+/* ---------- 试读（只在文字页） ---------- */
+.s-sample { display: none; margin-top: 18px; }
+.side[data-page="text"] .s-sample { display: block; }
+.s-sample-tag { font-size: 20px; letter-spacing: 8px; opacity: 0.6; }
+.s-sample p { margin: 10px 0 0; min-height: 96px; font-size: 30px; line-height: 1.6; letter-spacing: 2px; }
+
+/* ---------- 操作提示 ---------- */
+#hints { position: absolute; left: 44px; bottom: 34px; display: flex; align-items: center; gap: 30px; font-size: 20px; letter-spacing: 3px; color: var(--ink); transition: color 200ms ease; }
+#hints.on-tea { color: var(--paper); }
+#hints kbd { display: inline-block; margin-right: 12px; padding: 4px 12px; border: 2px solid currentColor; font: inherit; }
+#hints button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+#hints button:hover { text-decoration: underline; text-underline-offset: 8px; }
+#toast { font-weight: 900; opacity: 0; transition: opacity 200ms ease; }
+#toast.show { opacity: 1; }

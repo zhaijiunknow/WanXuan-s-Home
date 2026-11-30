@@ -1,5 +1,5 @@
 /* ============================================================
-   皖萱的家 · VN 前端逻辑
+   附带原住户一名 · VN 前端逻辑
    ------------------------------------------------------------
    核心设计：两种运行模式，同一份视图代码。
 
@@ -49,10 +49,23 @@
     '“': 60, '”': 130, '\n': 280
   };
 
-  // 剧本里的表情标注 → 策划案里的表情名。
-  // 注意：这三个还**没有**映射到 2-3.moc3 实际的四个表情资源
-  // （发光循环 / 困困眼 / 死鱼眼 / 空虚眼），映射表待定。
-  var EXPRESSION_NAMES = { 'A': '圣洁', 'B': '灿烂', 'C': '委屈' };
+  // 剧本里【立绘】YUI [xxx] 的 xxx → HUD 上显示的中文。
+  // 前六个是三套 YUI 模型共有的动作分组名，hidden 是 [不在场]。
+  // 本页不渲染立绘（那是 Unity 的事），这张表只给开发 HUD 用。
+  var EXPRESSION_NAMES = {
+    neutral: '平静', idle: '待机', happy: '放松',
+    sad: '低落', angry: '警觉', surprised: '受惊', hidden: '不在场'
+  };
+
+  /* 选项轨迹记录用的兜底规则。
+     正常情况下用的是剧本数据里的 story.rules（engine.js 持有）；
+     bridge 模式下本页没有引擎，记录停留和沉默时就用这几个数。 */
+  var FALLBACK_RULES = { dwellCapMs: 30000, stayMinMs: 350, tailStillAt: 0.7 };
+  var CHOICE_TICK_MS = 100;
+
+  /* 选项旁边那一小段尾尖（线稿）。常量，不含任何外部输入。 */
+  var TAIL_SVG = '<svg viewBox="0 0 60 200" aria-hidden="true">' +
+    '<path d="M30 0 C 30 62, 6 92, 13 132 C 18 160, 42 168, 45 148"/></svg>';
 
   var THEMES = ['room', 'cocoa', 'cream'];
   var THEME_LABELS = {
@@ -196,7 +209,17 @@
     currentId: null,
     currentStep: null,
 
+    /* 剧情规则引擎（engine.js）。只有 standalone 模式、且剧本是带规则的
+       新格式时才有；bridge 模式下规则归 C#，这里是 null。 */
+    engine: null,
+    /* 现在是试住的第几天（右上角那个角标）。0 = 不显示。 */
+    day: 0,
+    /* 刚路过的章标题，等下一个场景标题出来时一起显示。 */
+    pendingChapter: '',
+    bannerTimer: null,
+
     fullText: '',
+    fx: null,            // 这一句的文字特效打字机（FxText.typer）；fullText 是去掉标记后的纯文字
     typedLength: 0,
     typing: false,
     typeTimer: null,
@@ -291,6 +314,11 @@
     // 浏览器里没人接这条消息，state.settings 就保持 HTML 侧的默认值，不影响预览。
     send('settings.request', {});
 
+    /* 评审用的两个地址参数（只在浏览器里直接打开时有意义）：
+         ?hud=1        一打开就显示开发 HUD
+         ?goto=步骤id   从指定的步骤开始，比如 ?goto=N2-4 直接看那个选择节点 */
+    if (queryParam('hud')) { toggleHud(); }
+
     if (state.mode === 'standalone') {
       loadStory().then(function (story) {
         if (!story || !story.steps || !story.steps.length) {
@@ -298,7 +326,7 @@
           return;
         }
         prepareStory(story);
-        goTo(story.steps[0].id);
+        startStory();
       });
     } else {
       // bridge 模式下等 C# 发 story.load；同时先尝试本地 story.js 供 HUD 显示进度
@@ -325,7 +353,7 @@
             return;
           }
           prepareStory(story);
-          goTo(story.steps[0].id);
+          startStory();
         });
       }, 3000);
     }
@@ -341,7 +369,9 @@
     dom.dialogueText = document.getElementById('dialogue-text');
     dom.advanceIndicator = document.getElementById('advance-indicator');
     dom.choiceLayer = document.getElementById('choice-layer');
+    dom.dayBadge = document.getElementById('day-badge');
     dom.endingLayer = document.getElementById('ending-layer');
+    dom.endingOrnament = document.getElementById('ending-ornament');
     dom.endingTitle = document.getElementById('ending-title');
     dom.endingMessage = document.getElementById('ending-message');
     dom.endingRestart = document.getElementById('ending-restart');
@@ -424,7 +454,7 @@
         var sample = window.VN_SAMPLE_STORY;
         console.log('[VN] 未找到 story.js / story.json，回退到内置样本（'
           + (sample && sample.steps ? sample.steps.length : 0) + ' 步）。'
-          + ' 完整数据请用 Unity 菜单 WanXuan > 导出 Web 剧本 生成 story.js。');
+          + ' 完整数据请运行 node WebUI/tools/build-story.js 生成 story.js。');
         return sample || null;
       });
   }
@@ -441,6 +471,51 @@
       state.byId[step.id] = step;
       state.indexById[step.id] = i;
     }
+
+    /* 引擎只在"本页自己遍历剧本"时才建。forHudOnly 是 bridge 模式下
+       为了让 HUD 有进度可看才载入的那一份，那时规则归 C#。
+       旧格式的剧本没有 rules，也不建 —— 那种剧本的选项自己带着 next。 */
+    state.engine = (!forHudOnly && window.VNEngine && story.rules)
+      ? VNEngine.create(story)
+      : null;
+  }
+
+  function queryParam(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name) || '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  /** 某一步所在的场景是第几天：往回找最近一个带 day 的场景标题。 */
+  function dayAt(id) {
+    var index = state.indexById[id];
+    var steps = state.story ? state.story.steps : [];
+
+    for (var i = index; i >= 0 && i < steps.length; i--) {
+      if (steps[i].type === 'marker' && typeof steps[i].day === 'number') {
+        return steps[i].day;
+      }
+    }
+
+    return 0;
+  }
+
+  /** 从头开始（standalone）。带 ?goto= 时从指定的步骤开始。 */
+  function startStory() {
+    var story = state.story;
+    if (!story || !story.steps || !story.steps.length) { return; }
+
+    if (state.engine) { state.engine.reset(); }
+    state.pendingChapter = '';
+
+    var first = story.steps[0].id;
+    var wanted = queryParam('goto');
+    var target = (wanted && lookup(wanted)) ? wanted : first;
+
+    setDay(target === first ? 0 : dayAt(target));
+    goTo(target);
   }
 
   function lookup(id) {
@@ -455,13 +530,28 @@
     var step = lookup(id);
     var guard = 0;
 
-    // 标记步骤不产生画面，只更新幕标题/时段，然后继续前进
-    // —— 与 Unity 侧 StoryManager.ExecuteStep 对 Marker 的处理一致。
-    while (step && step.type === 'marker' && guard++ < 200) {
-      showChapterBanner(step.markerTitle);
-      applyBackground(step.background);
-      id = step.next;
+    // 两类步骤不产生画面，处理完就继续往前：
+    //   marker  只更新标题 / 时段 / 第几天
+    //           —— 与 Unity 侧 StoryManager.ExecuteStep 对 Marker 的处理一致
+    //   控制步  cond / jump / dispatch / judge，下一步去哪由引擎决定
+    while (step && guard++ < 500) {
+      if (step.type === 'marker') {
+        showMarker(step);
+        applyBackground(step.background);
+        id = step.next;
+      } else if (state.engine && state.engine.isControl(step)) {
+        id = state.engine.next(step);
+      } else {
+        break;
+      }
+
       step = lookup(id);
+    }
+
+    if (state.pendingChapter) {
+      /* 章标题后面没跟场景标题（正常剧本里不会出现），那就单独显示它 */
+      showChapterBanner(state.pendingChapter);
+      state.pendingChapter = '';
     }
 
     if (!step) {
@@ -531,7 +621,10 @@
   function startTyping(text) {
     stopTyping();
 
-    state.fullText = text;
+    /* 文字里可以带特效标记（{红+抖|出去。}，语法见 fx-text.js）。
+       打字机按去掉标记后的纯文字走，画到页面上的事交给 FxText。 */
+    state.fx = window.FxText ? FxText.typer(dom.dialogueText, text) : null;
+    state.fullText = state.fx ? state.fx.plain : text;
     state.typedLength = 0;
     state.typing = true;
 
@@ -559,7 +652,9 @@
     state.typedLength++;
     renderText(state.fullText.slice(0, state.typedLength));
 
-    var delay = state.settings.textSpeed + (PUNCTUATION_PAUSE[ch] || 0);
+    /* {慢|…} 里的字打得慢四倍。 */
+    var slow = (state.fx && state.fx.slowAt(state.typedLength - 1)) ? 4 : 1;
+    var delay = state.settings.textSpeed * slow + (PUNCTUATION_PAUSE[ch] || 0);
     state.typeTimer = window.setTimeout(typeTick, delay);
   }
 
@@ -585,7 +680,12 @@
   }
 
   function renderText(text) {
-    dom.dialogueText.textContent = text;
+    var old = dom.dialogueText.querySelector('.caret');
+    if (old) { old.parentNode.removeChild(old); }
+
+    /* 有特效时只往后补字，不重画已经在页面上的字 —— 否则它们的动画每打一个字就重来一次。 */
+    if (state.fx) { state.fx.reveal(text.length); } else { dom.dialogueText.textContent = text; }
+
     if (state.typing) {
       var caret = document.createElement('span');
       caret.className = 'caret';
@@ -597,12 +697,122 @@
      选项
      ============================================================ */
 
+  /* ============================================================
+     选项轨迹记录
+     ------------------------------------------------------------
+     这个游戏里"怎么选的"和"选了什么"一样要紧：在哪一项上停了多久、
+     来回换了几次、是不是一直没选，都会进剧情（见 完整剧本.txt 附录第三节）。
+
+     本页只负责**量**，不负责**判**：
+       量   停留 / 切换 / 用时 / 沉默超时，连同原始事件序列
+       判   算不算犹豫、向量加多少 —— standalone 归 engine.js，bridge 归 C#
+
+     几条规矩：
+       · 界面上不出现任何数字或倒计时。沉默计时唯一的外露是选项旁那段尾尖：
+         计时走着的时候它慢慢摆，剩最后三成时停住。
+       · 计时用的是"有效时间"：页面不可见、暂停菜单开着时不走。
+         （「隐藏 UI」不算暂停：那个模式下选项层本来就还在屏幕上。）
+       · 悬停不足 stayMinMs 不算一次停留 —— 鼠标从第一项划到第三项会路过
+         第二项，那不是"切换"。
+       · 单次停留超过 dwellCapMs 之后的时间不计（玩家多半是走开了）。
+       · 直接按 A/B/C 确认 = 没有任何停留。那是"笃定"的合法输入。
+     ============================================================ */
+
+  var track = null;
+
+  function choicePaused() {
+    return document.hidden || (window.Animus && Animus.isOpen());
+  }
+
+  function startTracking(step, tail) {
+    stopTracking();
+
+    track = {
+      step: step,
+      rules: (state.engine && state.engine.rules) || FALLBACK_RULES,
+      tail: tail,
+      active: 0,             // 有效时间（毫秒）
+      segment: 0,            // 当前这一段停留已经多久
+      lastTick: Date.now(),
+      hover: null,           // 现在停在哪一项上（选项的 key），没有就是 null
+      dwell: {},             // key → 累计停留毫秒
+      stays: [],             // 算数的停留，按先后；相邻不重复
+      trace: [{ t: 0, e: 'shown' }],
+      timer: window.setInterval(tickChoice, CHOICE_TICK_MS)
+    };
+  }
+
+  function stopTracking() {
+    if (track) {
+      window.clearInterval(track.timer);
+      track = null;
+    }
+  }
+
+  /** 把上一次 tick 到现在的时间记进去。返回 false 表示这段时间不算。 */
+  function accrueChoiceTime() {
+    var now = Date.now();
+    var dt = now - track.lastTick;
+    track.lastTick = now;
+
+    if (choicePaused() || track.segment >= track.rules.dwellCapMs) {
+      return false;
+    }
+
+    track.active += dt;
+    track.segment += dt;
+
+    if (track.hover) {
+      track.dwell[track.hover] = (track.dwell[track.hover] || 0) + dt;
+    }
+
+    return true;
+  }
+
+  function tickChoice() {
+    if (!track) { return; }
+
+    accrueChoiceTime();
+    if (state.hud) { updateHud(); }
+
+    var silence = track.step.silence;
+    if (!silence || !silence.ms) { return; }
+
+    if (track.tail) {
+      track.tail.classList.toggle('still', track.active >= silence.ms * track.rules.tailStillAt);
+    }
+
+    if (track.active >= silence.ms) {
+      finishChoice(null, true);
+    }
+  }
+
+  function commitStay() {
+    if (track.hover && track.segment >= track.rules.stayMinMs &&
+        track.stays[track.stays.length - 1] !== track.hover) {
+      track.stays.push(track.hover);
+    }
+  }
+
+  /** 光标（或键盘焦点）移到了某一项上；离开所有选项时传 null。 */
+  function setChoiceHover(key) {
+    if (!track || track.hover === key) { return; }
+
+    accrueChoiceTime();
+    commitStay();
+
+    track.hover = key;
+    track.segment = 0;
+    track.trace.push({ t: Math.round(track.active), e: key ? 'enter' : 'leave', k: key || '' });
+  }
+
   function showChoices(step) {
     stopTyping();
     state.typing = false;
     cancelAuto();
     dom.dialogueLayer.classList.add('hidden');
     hideEnding();
+    applyBackground(step.background);
 
     var choices = step.choices || [];
     dom.choiceLayer.innerHTML = '';
@@ -620,13 +830,17 @@
     for (var i = 0; i < choices.length; i++) {
       (function (index) {
         var choice = choices[index];
+        /* 新格式的选项自己带 key；旧格式和 C# 发来的没有，按序号补一个。
+           它和按钮右边那个小字是同一个东西。 */
+        var choiceKey = choice.key || choiceKeyLabel(index);
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'choice-button';
+        button.setAttribute('data-choice-key', choiceKey);
         button.style.animationDelay = (index * 70) + 'ms';
 
         var label = document.createElement('span');
-        label.textContent = choice.label || '';
+        if (window.FxText) { FxText.set(label, choice.label || ''); } else { label.textContent = choice.label || ''; }
         button.appendChild(label);
 
         var key = document.createElement('span');
@@ -636,17 +850,63 @@
 
         button.addEventListener('click', function (event) {
           event.stopPropagation();
-          selectChoice(index, choice);
+          finishChoice(choiceKey, false);
         });
+
+        /* 鼠标悬停和键盘焦点是同一件事：她看的是"你停在哪一项上"。 */
+        button.addEventListener('mouseenter', function () { setChoiceHover(choiceKey); });
+        button.addEventListener('mouseleave', function () { setChoiceHover(null); });
+        button.addEventListener('focus', function () { setChoiceHover(choiceKey); });
+        button.addEventListener('blur', function () { setChoiceHover(null); });
 
         dom.choiceLayer.appendChild(button);
       })(i);
     }
 
+    /* 尾尖只在这个节点有沉默计时的时候出现 —— 没有计时就没有东西可提示。 */
+    var tail = null;
+    if (step.silence && step.silence.ms) {
+      tail = document.createElement('div');
+      tail.className = 'choice-tail';
+      tail.innerHTML = TAIL_SVG;
+      dom.choiceLayer.appendChild(tail);
+    }
+
+    startTracking(step, tail);
     updateHud();
   }
 
-  function selectChoice(index, choice) {
+  /**
+   * 这个节点结束了：玩家点了某一项（key），或者一直没选（timedOut）。
+   * 点击、按键、沉默超时三条路都走这里。
+   */
+  function finishChoice(key, timedOut) {
+    if (!track) { return; }
+
+    if (!timedOut) { accrueChoiceTime(); }
+    commitStay();
+    track.trace.push({ t: Math.round(track.active), e: timedOut ? 'timeout' : 'pick', k: key || '' });
+
+    var step = track.step;
+    var input = {
+      key: key,
+      timedOut: timedOut,
+      elapsedMs: Math.round(track.active),
+      switches: Math.max(0, track.stays.length - 1),
+      dwell: track.dwell,
+      stays: track.stays,
+      trace: track.trace
+    };
+
+    stopTracking();
+
+    var choices = step.choices || [];
+    var index = -1;
+    for (var i = 0; i < choices.length; i++) {
+      if ((choices[i].key || choiceKeyLabel(i)) === key) { index = i; }
+    }
+    var choice = index >= 0 ? choices[index] : null;
+
     dom.choiceLayer.classList.remove('show');
     dom.choiceLayer.innerHTML = '';
     dom.dialogueLayer.classList.remove('hidden');
@@ -655,14 +915,32 @@
        回话）右下角还写着"或按 A / B"。 */
     setHint(HINT_DIALOGUE);
 
-    send('choice.selected', { index: index, next: choice.next || '', label: choice.label || '' });
+    /* index / next / label 是旧协议的三个字段，照旧发；后面的是这一版加的。
+       沉默超时时 index 是 -1，C# 那边要按 timedOut 处理。 */
+    send('choice.selected', {
+      index: index,
+      next: (choice && choice.next) || '',
+      label: (choice && choice.label) || '',
+      nodeId: step.nodeId || '',
+      key: key || '',
+      timedOut: timedOut,
+      elapsedMs: input.elapsedMs,
+      switches: input.switches,
+      dwell: input.dwell,
+      trace: input.trace
+    });
 
-    if (state.mode === 'standalone') {
+    if (state.mode !== 'standalone') { return; }
+
+    if (state.engine && step.nodeId) {
+      goTo(state.engine.resolveChoice(step, input).next);
+    } else if (choice) {
       goTo(choice.next);
     }
   }
 
   function hideChoices() {
+    stopTracking();
     dom.choiceLayer.classList.remove('show');
     dom.choiceLayer.innerHTML = '';
     dom.dialogueLayer.classList.remove('hidden');
@@ -680,8 +958,13 @@
     hideChoices();
 
     dom.endingTitle.textContent = step.endingTitle || 'End';
-    dom.endingMessage.textContent = step.endingMessage || '';
+    if (window.FxText) { FxText.set(dom.endingMessage, step.endingMessage || ''); } else { dom.endingMessage.textContent = step.endingMessage || ''; }
     dom.endingLayer.classList.remove('hidden');
+
+    /* 卡片顶上那根柱子：三道刻痕一直在，第四道只有《空房子》才刻下去。 */
+    if (dom.endingOrnament) {
+      dom.endingOrnament.classList.toggle('has-fourth', step.endingKey === 'D');
+    }
 
     /* 结局页上的提示**必须换掉** —— 原来这里一直写着"点击 / 空格 继续"，
        而那时候点击是不推进的（advance() 见到结局层就直接返回），
@@ -701,24 +984,72 @@
     send('ending.restart', {});
 
     if (state.mode === 'standalone') {
-      var first = state.story && state.story.steps && state.story.steps[0];
-      if (first) { goTo(first.id); }
+      startStory();
     }
   }
 
   /* ============================================================
-     幕标题 / 时段
+     章标题 / 场景标题 / 第几天 / 时段
      ============================================================ */
 
-  function showChapterBanner(title) {
+  /** 路过一个 marker 步（standalone）。 */
+  function showMarker(step) {
+    if (typeof step.day === 'number') {
+      setDay(step.day);
+    }
+
+    /* 章标题后面紧跟着就是场景标题。分两次显示的话前一个会被后一个立刻盖掉，
+       所以章标题先记着，等场景标题来了一起出。 */
+    if (step.chapter) {
+      state.pendingChapter = step.markerTitle || '';
+      return;
+    }
+
+    showChapterBanner(step.markerTitle, state.pendingChapter);
+    state.pendingChapter = '';
+  }
+
+  /**
+   * 屏幕上方那行标题。chapter 可省略；给了就在上面多一行小字。
+   * bridge 模式下 C# 只发一个 title，走的也是这里。
+   */
+  function showChapterBanner(title, chapter) {
     if (!title) { return; }
 
-    dom.chapterBanner.textContent = title;
+    /* 场景标题自带编号（"1-1　被打开的箱子"），那是给开发者看的坐标，
+       玩家不需要。全角空格也一起去掉。 */
+    var text = title.replace(/^\d+[A-Z]?-\d+[\s\u3000]+/, '');
+
+    dom.chapterBanner.textContent = '';
+
+    if (chapter) {
+      var small = document.createElement('span');
+      small.className = 'banner-chapter';
+      small.textContent = chapter;
+      dom.chapterBanner.appendChild(small);
+    }
+
+    var main = document.createElement('span');
+    main.className = 'banner-scene';
+    main.textContent = text;
+    dom.chapterBanner.appendChild(main);
+
     dom.chapterBanner.classList.add('show');
 
-    window.setTimeout(function () {
+    window.clearTimeout(state.bannerTimer);
+    state.bannerTimer = window.setTimeout(function () {
       dom.chapterBanner.classList.remove('show');
     }, 2600);
+  }
+
+  /** 右上角的"第 N 天"。0 = 不显示（尾声那几场，或者数据里没有天数）。 */
+  function setDay(day) {
+    state.day = day || 0;
+
+    if (!dom.dayBadge) { return; }
+
+    dom.dayBadge.textContent = state.day ? '第 ' + state.day + ' 天' : '';
+    dom.dayBadge.classList.toggle('hidden', !state.day);
   }
 
   function applyBackground(background) {
@@ -891,6 +1222,29 @@
       '按键    : ' + state.keyCount + ' 次，最后 ' + state.lastKey
     ];
 
+    /* 引擎的状态：试玩调数值时主要看这几行。 */
+    if (state.engine) {
+      var es = state.engine.state;
+      var last = es.last;
+
+      lines.push('第几天  : ' + (state.day || '—'));
+      lines.push('向量    : 距离 ' + es.d + ' / 姿态 ' + es.p);
+      lines.push('犹豫    : 前期加成 ' + es.earlyBonus + ' · 后期 ' + es.lateHesitations + ' 次');
+      lines.push('若现在判: 结局 ' + state.engine.ending());
+      lines.push('标签    : ' + (Object.keys(es.tags).join('、') || '（无）'));
+
+      if (last) {
+        lines.push('上个节点: ' + last.nodeId + ' → ' + (last.timedOut ? '沉默' : last.key) +
+          ' · ' + (last.elapsedMs / 1000).toFixed(1) + ' 秒 · 切换 ' + last.switches +
+          (last.hesitated ? ' · 犹豫' : ''));
+      }
+    }
+
+    if (track) {
+      lines.push('本节点  : ' + (track.active / 1000).toFixed(1) + ' 秒 · 停在 ' +
+        (track.hover || '—') + ' · 停留 ' + (track.stays.join('→') || '—'));
+    }
+
     var stageNote = step && step.stageNote ? step.stageNote : '';
     if (stageNote) {
       lines.push('演出提示:');
@@ -1016,7 +1370,15 @@
 
       case 'choice.show':
         state.currentId = payload.stepId || state.currentId;
-        state.currentStep = { id: payload.stepId, type: 'choice', choices: payload.choices || [] };
+        /* nodeId / silenceMs 是这一版加的可选字段。C# 还没发它们的时候，
+           选项照常显示、照常记录轨迹，只是没有沉默计时。 */
+        state.currentStep = {
+          id: payload.stepId,
+          type: 'choice',
+          nodeId: payload.nodeId || '',
+          silence: payload.silenceMs ? { ms: payload.silenceMs } : null,
+          choices: payload.choices || []
+        };
         showChoices(state.currentStep);
         break;
 
@@ -1101,6 +1463,10 @@
     if (typeof next.fullscreen === 'boolean') {
       s.fullscreen = next.fullscreen;
     }
+    /* 文字特效的强度（设置页里的「文字特效」）：off 不动、soft 减半、full 原样。 */
+    if (typeof next.textFx === 'string' && window.FxText) {
+      FxText.level(next.textFx);
+    }
 
     updateHud();
   }
@@ -1129,7 +1495,7 @@
     Animus.register({
       id: 'resume', no: '00', label: '继续游戏', order: -10,
       code: 'CMD · RESUME',
-      desc: '关闭归档系统，回到刚才那一段记忆。',
+      desc: '合上试住记录，回到刚才那一句。',
       run: function () { Animus.close(); }
     });
 
@@ -1152,7 +1518,7 @@
     Animus.register({
       id: 'to-menu', no: '90', label: '回主菜单', order: 900,
       code: 'CMD · MAIN MENU',
-      desc: '中止这一段记忆，回到标题。没有存档就不会自动续上 —— 现在还没有自动存档。',
+      desc: '回到标题。读到哪里会自动记下，可以从「继续游戏」接上。',
       run: function () { leaveToMenu(); }
     });
 
@@ -1183,7 +1549,7 @@
     }
 
     Animus.open({
-      kicker: '记 忆 归 档',
+      kicker: '试 住 记 录',
       title: '暂停',
       /* 顺序由各模块的 order 决定：
            01 继续游戏 → 02 记忆序列 → 03~05 设置 → 90 回主菜单 → 91 退出
@@ -1275,7 +1641,10 @@
    * （那时只认 1-9）。数字留着当兼容，两套都认。
    */
   function choiceIndexFromKey(key) {
-    if (!key) {
+    /* 只认单个字符。event.key 对功能键给的是整个单词（"ArrowDown"、"Backspace"、
+       "Control"…），不拦的话下面会按首字母把它们当成 A / B / C ——
+       按一下退格就选中了第二项。 */
+    if (!key || key.length !== 1) {
       return -1;
     }
 
@@ -1363,6 +1732,34 @@
             return;
           }
         }
+
+        /* ↑↓ 在选项之间移动焦点，回车 / 空格确认当前焦点。
+           焦点停在哪一项上、停了多久，和鼠标悬停一样会被记下来。
+           这里**直接调** setChoiceHover，不只靠按钮的 focus 事件：
+           页面所在的窗口没有系统焦点时（离屏渲染的 WebView 可能如此），
+           focus() 能改 activeElement，却不保证触发 focus 事件。 */
+        var options = dom.choiceLayer.querySelectorAll('.choice-button');
+        var focused = Array.prototype.indexOf.call(options, document.activeElement);
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          var step = event.key === 'ArrowDown' ? 1 : -1;
+          var target = focused < 0
+            ? (step > 0 ? 0 : options.length - 1)
+            : (focused + step + options.length) % options.length;
+
+          if (options[target]) {
+            options[target].focus();
+            setChoiceHover(options[target].getAttribute('data-choice-key'));
+          }
+          event.preventDefault();
+          return;
+        }
+
+        if ((event.key === 'Enter' || event.key === ' ') && focused >= 0) {
+          options[focused].click();
+          event.preventDefault();
+          return;
+        }
       }
 
       switch (event.key) {
@@ -1421,6 +1818,8 @@
     advance: advance,
     send: send,
     applySettings: applySettings,
+    // 规则引擎（只有 standalone + 新格式剧本时才有）：VN.engine.state 看向量和标签
+    get engine() { return state.engine; },
     // 桥接层本身也暴露出来（版本号、hostSpoken、手动发消息都在它身上）
     bridge: VNBridge
   };

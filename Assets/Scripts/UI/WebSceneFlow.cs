@@ -25,12 +25,13 @@ using VoltstroStudios.UnityWebBrowser.Core;
 public class WebSceneFlow : MonoBehaviour
 {
     [Header("场景名（必须出现在 Build Settings 里，否则载入会失败）")]
-    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    // 主菜单现在是桌面那个场景（TitleDesk + WebUI/desk/）。旧的 MainMenu 场景还在工程里，不再是入口。
+    [SerializeField] private string mainMenuSceneName = "TitleDesk";
     [SerializeField] private string mainRoomSceneName = "MainRoom";
 
     [Header("主菜单文案（下发到网页，网页里不写死）")]
-    [SerializeField] private string storyTitle = "甜味的坠落";
-    [SerializeField] private string storySubtitle = "皖萱的家";
+    [SerializeField] private string storyTitle = "附带原住户一名";
+    [SerializeField] private string storySubtitle = "";
 
     private WebUiBridge subscribedBridge;
     private bool menuGreeted;

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>附带原住户一名 · 设置（试验）</title>
+
+<!-- 设置页，单独打开的版本（给浏览器里预览和调样式用）。
+     游戏里它嵌在桌面主菜单那一页里（desk/index.html），点茶杯打开。
+     平面界面铺满全屏，正中留一个圆窗：
+       · 在 Unity 里，圆窗是透明的，露出后面 3D 的茶杯和茶包（TitleDesk 场景）
+       · 在浏览器里直接打开时，圆窗里用 preview/ 下的几张图顶替
+     布局、操作和各项设置的说明见 settings.js 的文件头。 -->
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+<div id="stage">
+  <div id="settings"></div>
+</div>
+
+<script src="../bridge.js"></script>
+<script src="../stage.js"></script>
+<script src="../fx-text.js"></script>
+<script src="preview/preview.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

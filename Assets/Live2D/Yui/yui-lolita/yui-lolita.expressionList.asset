@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f401bb1c5c52514eba33c0c2ffdc8ff, type: 3}
+  m_Name: yui-lolita.expressionList
+  m_EditorClassIdentifier: 
+  CubismExpressionObjects:
+  - {fileID: 11400000, guid: aa2bcae6e0c56154694d04421affe5cc, type: 2}
+  - {fileID: 11400000, guid: 017ae5ed30cf84e4cac7ce3d78335fef, type: 2}
+  - {fileID: 11400000, guid: 9af386183fcfa974886d15df82519005, type: 2}
+  - {fileID: 11400000, guid: cf1822e3c559a8445aeacbb02ba8dfe8, type: 2}
+  - {fileID: 11400000, guid: 21cd6fad6ae4a7641b7c0d8720ba0bf0, type: 2}
+  - {fileID: 11400000, guid: cfc597866cef1254e91285eed3466ee8, type: 2}
+  - {fileID: 11400000, guid: 51925abc79320474dae85bf1a3e266a9, type: 2}
+  - {fileID: 11400000, guid: 25eef2a098c3ebb448623f1fcea9ce0d, type: 2}
+  - {fileID: 11400000, guid: f0ada62f5897052478122d5cdacef5b8, type: 2}
+  - {fileID: 11400000, guid: 3d3ed011522e303408610609f968d8d8, type: 2}
+  - {fileID: 11400000, guid: f492d2844674c114db622b0f74f8ef50, type: 2}
+  - {fileID: 11400000, guid: 925894b1b65d6a142ad3a89d522e2312, type: 2}

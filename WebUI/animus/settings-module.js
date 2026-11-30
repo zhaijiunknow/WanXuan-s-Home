@@ -138,12 +138,12 @@ window.AnimusSettings = (function () {
         跟随时间  按本机时钟：白天 / 黄昏 / 夜里各一套。
         跟随进度  按**正在读的那一步**的场景光照（剧本每一步都带
                   background 和场景描述，见 AnimusMemory.currentLighting）。
-                  这个模式下界面那间屋子的光会跟着剧情走 —— 读到深夜的
-                  厨房就是夜·小灯，读到雨声不止就是雨夜。
+                  这个模式下界面那间屋子的光会跟着剧情走 —— 读到和室
+                  门口就是纸灯，读到阳台的雨就是雨夜。
 
         为什么单独做成一行而不是把三套主题直接混进选项里：
         「固定」和另外两个是**两种不同的问题**（我挑 / 让机器挑），
-        混成六个选项的话，"我上次挑的午后"这个记忆就没地方放了 ——
+        混成六个选项的话，"我上次挑的清晨"这个记忆就没地方放了 ——
         切到跟随模式再切回来，得能回到原来那一套。
         ============================================================ */
       key: 'animusThemeMode', page: 'display', kind: 'choice',
@@ -157,7 +157,7 @@ window.AnimusSettings = (function () {
          「自由挑选你喜欢的主题吧~」「按本机的时间切换主题哦。」
          「和故事里的她一起！」—— 连结尾的 ~ / 。 / ！ 都不一样，
          那是刻意的语气，不是错字。 */
-      note: '决定归档系统用哪一套配色。',
+      note: '决定试住记录用哪一套配色。',
       def: 'fixed',
       options: [
         ['fixed', '固定',
@@ -174,9 +174,9 @@ window.AnimusSettings = (function () {
          （见 applyAnimusTheme）。落盘仍然走 C#（PlayerPrefs），
          所以它在 UiSettings 里也有一个字段。
 
-         四套 = 客厅的四种光（场景需求表里那四张高优先背景）：
-           午后 1-1/1-3/2-3 + 两个结局收束   傍晚 1-4/4-2
-           夜   2-4/3-1/3-2~3-4（默认）      雨夜 4-1/4-3/5A/5B
+         四套 = 这栋房子里的四种光（id 沿用上一版，名字和出处换成新剧本）：
+           清晨 noon  1-1/1-2/3-3 + 5A-2/5E-2   傍晚 evening  0-1/1-3/5-1
+           纸灯 lamp  1-4/4-3/5-1               雨夜 rain     2-4/4-1
          每套的名字和取色依据都写在 animus.css 那四块的开头。
 
          **这张 options 和 C# 的 UiSettingsStore.AnimusThemes 必须一起改**
@@ -187,7 +187,7 @@ window.AnimusSettings = (function () {
          设置没生效。 */
       key: 'animusTheme', page: 'display', kind: 'choice',
       label: '界面主题',
-      note: '归档系统自己那四套配色。',
+      note: '试住记录自己那四套配色。',
       /* **新装玩家第一次打开游戏看到的就是它**（= DEFAULT_THEME）。
          和 C# 的 UiSettings.animusTheme 初值必须一致。 */
       def: DEFAULT_THEME,
@@ -199,20 +199,20 @@ window.AnimusSettings = (function () {
          **但不要写场次号。** 第一版照抄了注释里的「1-1 和两个结局收束
          那一束光」「1-4 和 4-2 的夕阳」—— 那是开发者的坐标系，玩家在界面上
          任何地方都看不到"1-1"这种东西，读到只会一脸问号。所以现在说的是
-         那场戏在**故事里是什么**（故事开始的那间客厅 / 夕阳染色的餐桌 /
-         只开一盏小灯的深夜 / 整夜的雨），场次号留在 CSS 注释里。
+         那场戏在**故事里是什么**（门缝里的光 / 第一次推开门的傍晚 /
+         和室的纸灯 / 整夜的雨），场次号留在 CSS 注释里。
 
          长度也要看：面板一行约 22 个字，一行 ≤22、两行 ≤40。
          ============================================================ */
       options: [
-        ['noon', '午后',
-          '故事开始和结束时，那间客厅的光：落地窗的白、被晒暖的木地板。'],
+        ['noon', '清晨',
+          '门缝里灰蓝色的光。房门开着一掌宽，不多，不少。'],
         ['evening', '傍晚',
-          '夕阳染色的餐桌。满屋都是橙，只有她是冷的。'],
-        ['lamp', '夜',
-          '只开一盏小灯的深夜。她是你房间里唯一的亮光。'],
+          '第一次推开门的那个傍晚。走廊尽头是暗的，有人在等你先动。'],
+        ['lamp', '纸灯',
+          '和室里一盏很暗的纸灯。够照见一条门槛。'],
         ['rain', '雨夜',
-          '整夜的雨。屋里没有灯，光是从窗外冷冷地进来的。']
+          '整夜的雨。阳台的窗开着一掌宽，光是从外面冷冷地进来的。']
       ],
       /* 跟随模式下这一行只读，显示的是**算出来的**那一套（见 effectiveValue）。 */
       effective: renderedTheme,
@@ -245,7 +245,7 @@ window.AnimusSettings = (function () {
     },
     {
       key: 'portraitSaturation', page: 'portrait', kind: 'range',
-      label: '立绘饱和度', note: '拉到最低是黑白 —— 压在冷白的归档界面上会很显眼。',
+      label: '立绘饱和度', note: '拉到最低是黑白 —— 压在冷白的界面上会很显眼。',
       def: 1, min: 0, max: 100, step: 1,
       toUi: function (v) {
         return clampNumber(Math.round((v - SAT_MIN) / (SAT_MAX - SAT_MIN) * 100), 0, 100);
@@ -285,7 +285,7 @@ window.AnimusSettings = (function () {
     {
       id: 'text', no: '04', label: '文字', order: 30, layout: 'writer',
       code: 'REC · 04 / TEXT',
-      desc: '记忆回放的节奏。文字速度决定每个字的间隔，自动播放间隔决定一句话读完后停多久。'
+      desc: '对话显示的节奏。文字速度决定每个字的间隔，自动播放间隔决定一句话读完后停多久。'
     },
     {
       id: 'display', no: '05', label: '显示', order: 40, layout: 'screen',
@@ -293,7 +293,7 @@ window.AnimusSettings = (function () {
       /* 这一页现在有三项：主题模式 / 界面主题 / 全屏。
          原来那句只说全屏（写它的时候这一页确实只有全屏），
          主题那套加进来之后就不成立了 —— 页首的介绍得说明**这一页在管什么**。 */
-      desc: '归档系统的配色 —— 谁来决定、现在用哪一套 —— 以及输出方式。' +
+      desc: '试住记录的配色 —— 谁来决定、现在用哪一套 —— 以及输出方式。' +
             '全屏只在构建出来的版本里真正生效。'
     },
     {
@@ -907,7 +907,7 @@ window.AnimusSettings = (function () {
 
       var who = document.createElement('div');
       who.className = 'ax-writer-who';
-      who.textContent = '皖萱';
+      who.textContent = 'YUI';
 
       var line = document.createElement('div');
       line.className = 'ax-writer-line';
@@ -965,7 +965,7 @@ window.AnimusSettings = (function () {
      打字机预览
      ============================================================ */
 
-  var WRITER_SAMPLE = '独居久了以后，房间会长出一种很奇怪的静。';
+  var WRITER_SAMPLE = '厨房，客厅，随便。楼上，随便。和室是我的。';
   var writerTimer = null;
 
   function startWriter() {

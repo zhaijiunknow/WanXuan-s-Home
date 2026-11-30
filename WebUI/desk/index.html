@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>附带原住户一名</title>
+
+<!-- 主菜单：一张桌子。桌子和上面的东西是 Unity 画的（TitleDesk 场景），这一页整页透明，
+     只在上面放标题和一行说明；点茶杯时在这一页里打开设置（settings/）。
+
+       铅笔      拿起来，再点账簿：右边的空白页 = 从头开始，左边记过的那一页 = 接着上次
+       茶杯      设置
+       橡皮      离开（要点两次）
+
+     光标指着什么、点了什么由 Unity 告诉这一页（DeskMenu.cs），菜单的逻辑在 desk.js。
+     在浏览器里直接打开也能用：桌面换成一张导出的图，物件的位置换成几块看不见的热区。 -->
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../settings/settings.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+
+<div id="stage">
+  <div id="desk">
+    <!-- 只在浏览器预览时用：桌面的替身图，和盖在物件上的热区。 -->
+    <img id="desk-standin" alt="">
+    <div id="desk-spots"></div>
+
+    <div id="desk-title">
+      <h1>附带原住户一名</h1>
+      <p>试住期一个月。续租须经原住户同意。</p>
+    </div>
+
+    <div id="desk-label" aria-live="polite"></div>
+  </div>
+
+  <!-- 设置页，骨架由 settings.js 填。平时关着。 -->
+  <div id="settings"></div>
+
+  <div id="desk-veil" aria-hidden="true"></div>
+</div>
+
+<script src="../bridge.js"></script>
+<script src="../stage.js"></script>
+<script src="../fx-text.js"></script>
+<script src="../settings/preview/preview.js"></script>
+<script>window.DESK_EMBEDS_SETTINGS = true;</script>
+<script src="../settings/settings.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

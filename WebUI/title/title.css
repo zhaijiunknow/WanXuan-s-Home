@@ -1,0 +1,114 @@
+/* ============================================================
+   附带原住户一名 · 标题画面（试验）（title/title.css）
+   ------------------------------------------------------------
+   方向：房间就是界面。画面是 Unity 里的 TitleRoom 场景（客厅 + 站在里面的 YUI），
+   这一页整页透明，只有左下角一小块字。所以这里的规矩是**做减法**：
+     · 没有面板、没有边框、没有编号、没有读数
+     · 字直接压在 3D 画面上，靠左下那片很淡的暗角保证看得清
+     · 选中的那一项只多一条短线和一点位移
+   尺寸按 1920x1080 写，由 stage.js 等比缩放（和游戏页一样）。
+   ============================================================ */
+
+/* 左下角的暗角：只为了让字在地板和地毯上读得出来，不是面板。 */
+#title-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 第一版只有左下角一团很淡的径向暗角，实测标题正好横在电视和亮着的窗子上，
+     读不清。现在是从左边缘压过来的一片，到画面四成处退完 —— 她站在右半边，压不到她。 */
+  background:
+    linear-gradient(90deg, rgba(24, 16, 10, 0.78) 0%, rgba(24, 16, 10, 0.56) 22%, rgba(24, 16, 10, 0) 44%);
+}
+
+#title-block {
+  position: absolute;
+  left: 120px;
+  bottom: 118px;
+  color: #FFF6E8;
+  text-shadow: 0 2px 12px rgba(30, 20, 12, 0.75), 0 1px 2px rgba(30, 20, 12, 0.6);
+  animation: title-in 0.9s ease 0.2s backwards;
+}
+
+#title-name {
+  margin: 0;
+  font-size: 58px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+/* 合同最后一页的那行小字 */
+#title-note {
+  margin: 16px 0 0;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+}
+
+#title-items {
+  margin-top: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.title-item {
+  position: relative;
+  padding: 10px 26px 10px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 32px;
+  letter-spacing: 0.22em;
+  text-shadow: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.title-item::before {
+  content: "";
+  position: absolute;
+  left: -44px;
+  top: 50%;
+  width: 0;
+  height: 2px;
+  background: #F2D06B;
+  transition: width 0.18s ease;
+}
+
+.title-item.active,
+.title-item:focus-visible {
+  opacity: 1;
+  transform: translateX(14px);
+  outline: none;
+}
+
+.title-item.active::before,
+.title-item:focus-visible::before { width: 30px; }
+
+#title-hint {
+  position: absolute;
+  right: 60px;
+  bottom: 24px;
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  color: #FFF6E8;
+  opacity: 0.7;
+  text-shadow: 0 2px 8px rgba(30, 20, 12, 0.8);
+}
+
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 进游戏：字先退，再升起那层交接的光（样式在 theme.css），光铺满后才发消息。 */
+body.title-leaving #title-block,
+body.title-leaving #title-hint {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+body.title-leaving #handoff-veil { transition-duration: 380ms; }

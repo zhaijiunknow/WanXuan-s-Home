@@ -57,11 +57,11 @@ public class WebUiServer : MonoBehaviour
     [Header("要伺服的目录名")]
     [SerializeField] private string folderName = "WebUI";
 
-    // 立绘资源在 Assets/Live2D/宅久运行文件/，不在 WebUI/ 里。
+    // 立绘资源在 Assets/Live2D/Yui/，不在 WebUI/ 里。
     // 挂一个额外根目录，好过把 20MB 模型复制进 WebUI —— 复制出来的那份一定会和
     // Unity 里的原版不同步（改了模型忘了重拷），而挂载永远读的是同一份。
     [Header("额外挂载：把工程里的 Live2D 模型目录挂到 /models/ 下")]
-    [SerializeField] private string modelFolderPath = "Assets/Live2D/宅久运行文件";
+    [SerializeField] private string modelFolderPath = "Assets/Live2D/Yui";
     [SerializeField] private string modelMountPrefix = "models/";
 
     [Header("兜底：连上后多久没等到页面请求就显式跳转（秒）")]

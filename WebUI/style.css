@@ -1,5 +1,5 @@
 /* ============================================================
-   皖萱的家 · **游戏界面**样式（只属于 WebUI/index.html）
+   附带原住户一名 · **游戏界面**样式（只属于 WebUI/index.html）
    ------------------------------------------------------------
    设计基准 1920x1080（app.js 负责等比缩放），所有尺寸都按这个基准写。
 
@@ -122,6 +122,36 @@
 }
 
 #chapter-banner.show { opacity: 1; }
+
+/* 章标题（上面一行小字）+ 场景标题（主标题）。只有场景标题时没有上面那行。 */
+#chapter-banner .banner-chapter {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 24px;
+  letter-spacing: 0.34em;
+  opacity: 0.82;
+}
+
+#chapter-banner .banner-scene { display: block; }
+
+/* ---------- 第几天 ---------- */
+/* 右上角的小角标。它和暂停菜单顶栏的读数是同一个数：试住期过到第几天了。
+   压在 3D 房间上，所以用的是和标题同一套"浅字 + 深色投影"，不做面板。 */
+#day-badge {
+  position: absolute;
+  top: 44px;
+  right: 64px;
+  padding-bottom: 10px;
+  font-size: 26px;
+  letter-spacing: 0.24em;
+  color: #FFF6E8;
+  text-shadow: 0 2px 10px rgba(40, 24, 12, 0.8), 0 1px 2px rgba(40, 24, 12, 0.6);
+  border-bottom: 2px solid rgba(255, 246, 232, 0.5);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+#day-badge.hidden { opacity: 0; }
 
 #chapter-banner::after {
   content: "";
@@ -326,6 +356,50 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ---------- 尾尖：沉默计时唯一的外露 ---------- */
+/* 这个节点有沉默计时的时候，选项右边垂着一小段尾尖（线稿）。
+   计时走着它慢慢摆；剩最后三成时 app.js 给它加 .still，它就停住 ——
+   剧本原话："尾巴尖停住了。她在听。" 界面上不出现数字和进度条。
+   位置：选项按钮宽 880，居中，所以右缘在 50% + 440px。 */
+.choice-tail {
+  position: absolute;
+  left: calc(50% + 486px);
+  top: 50%;
+  width: 54px;
+  height: 180px;
+  margin-top: -130px;
+  pointer-events: none;
+  animation: tail-in 0.6s ease 0.3s backwards;
+}
+
+.choice-tail svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: tail-sway 2.6s ease-in-out infinite alternate;
+}
+
+.choice-tail path {
+  fill: none;
+  stroke: #FFF6E8;
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 6px rgba(40, 24, 12, 0.6));
+}
+
+.choice-tail.still svg { animation-play-state: paused; }
+
+@keyframes tail-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes tail-sway {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(7deg); }
+}
+
 /* ---------- 结局层 ---------- */
 #ending-layer {
   position: absolute;
@@ -362,13 +436,32 @@
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* 金色只在这里用一次 —— 呼应角色头顶的光环 */
+/* 和室门边那根柱子。竖条是柱子，右边的横线是刻痕：
+   两道深、一道浅（前三个租客），一直都在。
+   第四道只有《空房子》那个结局才刻下去（app.js 加 .has-fourth）。 */
 #ending-ornament {
-  font-size: 40px;
-  color: var(--accent-gold);
-  text-shadow: 0 2px 8px rgba(180, 130, 40, 0.35);
-  margin-bottom: 22px;
+  position: relative;
+  width: 6px;
+  height: 96px;
+  margin: 0 auto 28px;
+  border-radius: 3px;
+  background: var(--panel-border);
 }
+
+#ending-ornament i {
+  position: absolute;
+  left: 6px;
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ending-accent);
+}
+
+#ending-ornament i:nth-child(1) { top: 16px; }
+#ending-ornament i:nth-child(2) { top: 34px; }
+#ending-ornament i:nth-child(3) { top: 52px; width: 14px; opacity: 0.6; }
+#ending-ornament i:nth-child(4) { top: 70px; display: none; }
+#ending-ornament.has-fourth i:nth-child(4) { display: block; }
 
 #ending-title {
   margin: 0 0 30px;
@@ -556,6 +649,7 @@ body.handoff-arriving:not(.ui-hidden) #hint:not(.hidden) {
 body.ui-hidden #dialogue-layer,
 body.ui-hidden #controls,
 body.ui-hidden #hint,
+body.ui-hidden #day-badge,
 body.ui-hidden #chapter-banner { opacity: 0; pointer-events: none; }
 
 #restore-marker {

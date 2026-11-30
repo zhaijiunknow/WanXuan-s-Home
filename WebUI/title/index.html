@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>附带原住户一名 · 标题画面（试验）</title>
+
+<!-- 标题画面的试验版：房间和 YUI 都是 Unity 渲染的（TitleRoom 场景），
+     这一页整页透明，只在上面放标题和几行选项。
+     这一版没有被采用：现在的入口是桌面主菜单（desk/index.html，TitleDesk 场景）。 -->
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="title.css">
+
+<!-- 「设置」沿用现有的那套界面（animus/），不为标题画面另做一份。 -->
+<link rel="stylesheet" href="../animus/animus.css">
+</head>
+<body>
+
+<div id="stage">
+  <div id="title-shade" aria-hidden="true"></div>
+
+  <div id="title-block">
+    <h1 id="title-name">附带原住户一名</h1>
+    <p id="title-note">试住期一个月。续租须经原住户同意。</p>
+    <div id="title-items"></div>
+  </div>
+
+  <div id="title-hint">↑↓ 选择 · 回车确认</div>
+</div>
+
+<div id="handoff-veil" aria-hidden="true"></div>
+
+<script src="../bridge.js"></script>
+<script src="../stage.js"></script>
+<script src="../animus/animus.js"></script>
+<script src="../animus/settings-module.js"></script>
+<script src="title.js"></script>
+</body>
+</html>

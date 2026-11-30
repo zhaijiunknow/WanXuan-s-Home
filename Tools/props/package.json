@@ -1,0 +1,8 @@
+{
+  "name": "wanxuan-props",
+  "private": true,
+  "type": "module",
+  "description": "用 three.js 生成素材包里没有的小物件，导出 OBJ 给 Unity",
+  "scripts": { "build": "node build-props.mjs" },
+  "dependencies": { "three": "0.169.0" }
+}

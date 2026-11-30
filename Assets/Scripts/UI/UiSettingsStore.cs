@@ -29,6 +29,11 @@ public static class UiSettingsStore
     private const string PrefKeyPortraitVisible = "wanxuan.portrait_visible";
     private const string PrefKeyPortraitBrightness = "wanxuan.portrait_brightness";
     private const string PrefKeyPortraitSaturation = "wanxuan.portrait_saturation";
+    private const string PrefKeyTextFx = "wanxuan.text_fx";
+    private const string PrefKeyVsync = "wanxuan.vsync";
+    private const string PrefKeyFpsLimit = "wanxuan.fps_limit";
+    private const string PrefKeyBrightness = "wanxuan.brightness";
+    private const string PrefKeyPortraitModel = "wanxuan.portrait_model";
 
     /// <summary>
     /// 设置变了。**跨场景**通知用。
@@ -74,6 +79,11 @@ public static class UiSettingsStore
             current.portraitVisible = PlayerPrefs.GetInt(PrefKeyPortraitVisible, defaults.portraitVisible ? 1 : 0) != 0;
             current.portraitBrightness = PlayerPrefs.GetFloat(PrefKeyPortraitBrightness, defaults.portraitBrightness);
             current.portraitSaturation = PlayerPrefs.GetFloat(PrefKeyPortraitSaturation, defaults.portraitSaturation);
+            current.textFx = PlayerPrefs.GetString(PrefKeyTextFx, defaults.textFx);
+            current.vsync = PlayerPrefs.GetInt(PrefKeyVsync, defaults.vsync ? 1 : 0) != 0;
+            current.fpsLimit = PlayerPrefs.GetInt(PrefKeyFpsLimit, defaults.fpsLimit);
+            current.brightness = PlayerPrefs.GetFloat(PrefKeyBrightness, defaults.brightness);
+            current.portraitModel = PlayerPrefs.GetString(PrefKeyPortraitModel, defaults.portraitModel);
 
             Clamp(current);
         }
@@ -103,6 +113,11 @@ public static class UiSettingsStore
         current.portraitVisible = updated.portraitVisible;
         current.portraitBrightness = updated.portraitBrightness;
         current.portraitSaturation = updated.portraitSaturation;
+        current.textFx = updated.textFx;
+        current.vsync = updated.vsync;
+        current.fpsLimit = updated.fpsLimit;
+        current.brightness = updated.brightness;
+        current.portraitModel = updated.portraitModel;
 
         Clamp(current);
         ApplyToUnity();
@@ -124,6 +139,11 @@ public static class UiSettingsStore
         current.portraitVisible = defaults.portraitVisible;
         current.portraitBrightness = defaults.portraitBrightness;
         current.portraitSaturation = defaults.portraitSaturation;
+        current.textFx = defaults.textFx;
+        current.vsync = defaults.vsync;
+        current.fpsLimit = defaults.fpsLimit;
+        current.brightness = defaults.brightness;
+        current.portraitModel = defaults.portraitModel;
 
         ApplyToUnity();
         Save();
@@ -136,6 +156,10 @@ public static class UiSettingsStore
     public static void ApplyToUnity()
     {
         AudioListener.volume = Mathf.Clamp01(current.volume);
+
+        // 垂直同步开着时 targetFrameRate 不起作用（帧率跟显示器走），两个一起设是安全的。
+        QualitySettings.vSyncCount = current.vsync ? 1 : 0;
+        Application.targetFrameRate = current.fpsLimit;
 
         // 分通道的音量落在 AudioManager 上（它持有 AudioSource，而且是每个场景一份），
         // 这里只负责"叫它一声"。
@@ -228,6 +252,23 @@ public static class UiSettingsStore
         {
             target.animusThemeMode = defaults.animusThemeMode;
         }
+
+        if (target.textFx != "off" && target.textFx != "soft" && target.textFx != "full")
+        {
+            target.textFx = defaults.textFx;
+        }
+
+        if (target.fpsLimit != 30 && target.fpsLimit != 60 && target.fpsLimit != 120)
+        {
+            target.fpsLimit = defaults.fpsLimit;
+        }
+
+        target.brightness = Mathf.Clamp(target.brightness, 0.5f, 1.5f);
+
+        if (string.IsNullOrEmpty(target.portraitModel))
+        {
+            target.portraitModel = defaults.portraitModel;
+        }
     }
 
     private static void Save()
@@ -245,6 +286,11 @@ public static class UiSettingsStore
         PlayerPrefs.SetInt(PrefKeyPortraitVisible, current.portraitVisible ? 1 : 0);
         PlayerPrefs.SetFloat(PrefKeyPortraitBrightness, current.portraitBrightness);
         PlayerPrefs.SetFloat(PrefKeyPortraitSaturation, current.portraitSaturation);
+        PlayerPrefs.SetString(PrefKeyTextFx, current.textFx ?? defaults.textFx);
+        PlayerPrefs.SetInt(PrefKeyVsync, current.vsync ? 1 : 0);
+        PlayerPrefs.SetInt(PrefKeyFpsLimit, current.fpsLimit);
+        PlayerPrefs.SetFloat(PrefKeyBrightness, current.brightness);
+        PlayerPrefs.SetString(PrefKeyPortraitModel, current.portraitModel ?? defaults.portraitModel);
         PlayerPrefs.Save();
     }
 }

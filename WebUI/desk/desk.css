@@ -1,0 +1,31 @@
+/* ============================================================
+   desk.css —— 桌面主菜单（标题和说明那一层；设置页的样式在 settings/settings.css）
+   ------------------------------------------------------------
+   尺寸按 1920x1080 写，由 stage.js 等比缩放。这一层大部分是透明的，下面是 Unity 画的桌子。
+   ============================================================ */
+
+#desk { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; color: #F1E7D0; }
+
+/* 浏览器预览：没有 Unity，桌面用一张图顶替，物件上盖几块看不见的热区。 */
+#desk-standin, #desk-spots { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+body.no-host #desk-standin, body.no-host #desk-spots { display: block; }
+#desk-spots i { position: absolute; cursor: pointer; }
+
+#desk-title { position: absolute; left: 76px; top: 64px; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
+#desk-title h1 { margin: 0; font-size: 60px; font-weight: 900; letter-spacing: 10px; }
+#desk-title p { margin: 16px 0 0 4px; font-size: 22px; letter-spacing: 5px; opacity: 0.82; }
+
+/* 光标指着的东西是什么、点下去会怎样。 */
+#desk-label {
+  position: absolute; left: 0; right: 0; bottom: 78px; text-align: center; font-size: 34px; letter-spacing: 6px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); opacity: 0; transform: translateY(8px);
+  transition: opacity 160ms ease, transform 160ms ease; pointer-events: none;
+}
+#desk-label.show { opacity: 1; transform: none; }
+
+/* 设置开着的时候，这一层的字不该从圆窗里透出来。 */
+body.in-settings #desk-title, body.in-settings #desk-label { visibility: hidden; }
+
+/* 离开这一页（开始游戏）时盖上来的一层纸色。 */
+#desk-veil { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #F1E7D0; opacity: 0; pointer-events: none; transition: opacity 400ms ease; }
+#desk-veil.covered { opacity: 1; pointer-events: auto; }

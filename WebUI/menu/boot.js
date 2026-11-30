@@ -26,6 +26,10 @@
   /* ============================================================
      哪一格 → 哪个表情
      ------------------------------------------------------------
+     ⚠ 下面这段说明里的表情名（发光循环 / 困困眼 / 死鱼眼 / 空虚眼）是
+       **上一版模型**的。模型已经换成 YUI，表里现在用的是 FACE 那三个名字，
+       对应关系写在 FACE 的注释里。这段留着是因为"为什么这样分"的理由还成立。
+
      表里的名字来自模型自己的 `2-3.model3.json`（一共四个：
      发光循环 / 困困眼 / 死鱼眼 / 空虚眼），**不是**策划案里那套
      `表情A/B/C`（圣洁 / 灿烂 / 委屈）—— 这两套名字不是一回事。
@@ -61,20 +65,41 @@
   /** 有没有存档。由 C# 通过 menu.show 下发 —— 网页不自己猜。 */
   var hasSave = false;
 
+  /* ============================================================
+     她的三张脸（表情名来自模型的 model3.json）
+     ------------------------------------------------------------
+     三套 YUI 模型共有的表情只有四个：neutral_by（＞＜）、neutral_bzy（半睁眼）、
+     neutral_xxy（星星眼）、neutral_yyy（眩晕眼）。下面所有表都只用这里的名字，
+     换外观时才不会出现"这一套没有那个表情"。星星眼和眩晕眼不用：
+     新的 YUI 是克制的，那两张留给游戏里的场合。
+
+     ⚠ 这张对应是按参数名定的，**没有对着渲染出来的样子核对过**。
+       上一版的四个表情是这样换过来的：
+         发光循环（有精神）→ plain      困困眼 / 死鱼眼 → half      空虚眼 → shut
+
+     plain 是空字符串而不是 null：两者最后都是"回默认表情"，
+     但 null 在 moodNow / stickyExpression 里另有含义（"这一层没意见"）。
+     ============================================================ */
+  var FACE = {
+    plain: '',
+    half: 'neutral_bzy',
+    shut: 'neutral_by'
+  };
+
   var EXPRESSIONS = {
     /* ---- 主桌面 ---- */
-    continue: '发光循环',  // 继续游戏
-    start: '发光循环',     // 开始游戏
+    continue: FACE.plain,  // 继续游戏
+    start: FACE.plain,     // 开始游戏
 
-    memory: '死鱼眼',      // 章节选择
-    settings: '困困眼',    // 设置 —— 偏平淡
-    quit: '空虚眼',        // 退出游戏 —— 最低落/最无所谓的那个
+    memory: FACE.half,      // 章节选择
+    settings: FACE.half,    // 设置 —— 偏平淡
+    quit: FACE.plain,      // 退出游戏 —— 她不为这件事变脸
 
     /* ---- 「设置」子桌面那四格：统一（理由见上） ---- */
-    sound: '发光循环',     // 声音
-    text: '发光循环',      // 文字
-    display: '发光循环',   // 显示
-    portrait: '发光循环'   // 立绘
+    sound: FACE.plain,     // 声音
+    text: FACE.plain,      // 文字
+    display: FACE.plain,   // 显示
+    portrait: FACE.plain   // 立绘
   };
 
   /* ============================================================
@@ -136,7 +161,7 @@
 
          VN.character.setPose({ dx: -24, dy: -6, scale: 1.05, rotate: -1.6 })
          VN.character.setPose({ keepVisible: 0.5, dy: 20 })   ← 只露一半
-         VN.character.setExpression('空虚眼')
+         VN.character.setExpression(FACE.shut)
          VN.character.setPose(null)     ← 回基准
 
        表情当场就能判断对错；姿态要试几轮。试对了把数字抄回这张表。
@@ -150,7 +175,7 @@
        悬停「章节选择」是死鱼眼，进去之后还得是死鱼眼 ——
        不写这一条的话，进去那一瞬间她会变回默认表情，看起来像"点坏了"。
        姿态留空 = 基准：那一页她把整屏让给那圈卡片，不需要挪她。 */
-    memory:   { expression: '死鱼眼' },
+    memory:   { expression: FACE.half },
 
     /* 声音页：**往前凑**（稍微放大、往左倾）—— 她在听那三条电平条。
 
@@ -273,7 +298,7 @@
      ============================================================ */
   var ROW_MOODS = {
     /* ---- 声音 ---- */
-    volume:             { expression: '困困眼' },
+    volume:             { expression: FACE.half },
     /* 音乐 / 音效两条：**语音还开着的时候**，有声音她就精神。
        `when` 是这一行的开关：语音被关到 0 之后这两条不再把她逗精神 ——
        她那时是"说不出话"的状态（VALUE_MOODS 给的空虚眼），
@@ -281,8 +306,8 @@
        落回挂着的那一层（就是空虚眼）。
        ⚠ 音乐音量原来还带"再往前凑一点"那点姿态 —— 它整套挪到语音音量
          那一行去了（见下），所以这里只留表情。 */
-    bgmVolume:          { expression: '发光循环', when: voiceAudible },
-    seVolume:           { expression: '发光循环', when: voiceAudible },
+    bgmVolume:          { expression: FACE.plain, when: voiceAudible },
+    seVolume:           { expression: FACE.plain, when: voiceAudible },
 
     /* ============================================================
        语音音量：这一行**只声明姿态** —— 表情由上面 VALUE_MOODS 那条
@@ -295,12 +320,12 @@
        ⚠ 这一页她**退场了**（PAGE_MOODS.text 的 exit），所以这两行现在
        只改表情、而她在场外 —— 等于看不见效果。留着是因为哪天她又出场
        （或者你给某一行写 `exit: false` 把她叫回来）时它们还在。 */
-    textSpeed:          { expression: '发光循环' },
-    autoDelay:          { expression: '困困眼' },
+    textSpeed:          { expression: FACE.plain },
+    autoDelay:          { expression: FACE.half },
 
     /* ---- 显示 ---- */
-    animusThemeMode:    { expression: '死鱼眼' },
-    animusTheme:        { expression: '发光循环' },
+    animusThemeMode:    { expression: FACE.half },
+    animusTheme:        { expression: FACE.plain },
     /* 全屏：**只换表情，不动位置。**
        原来这里写的是 `keepVisible: 0.5, dy: 28`（"比这一页再躲远一点"），
        但实测下来那个效果是**鼠标一碰这颗开关她就往右挪**，像界面在抖 ——
@@ -308,12 +333,12 @@
        就会重算姿态。而且这一页她本来就已经躲在 0.67（半张脸）上了，
        "再躲远"多出来的那点位移没有信息量。
        真要让她在现场让开，那应该是**换一页**的量级，不是悬停一行。 */
-    fullscreen:         { expression: '死鱼眼' },
+    fullscreen:         { expression: FACE.half },
 
     /* ---- 立绘 ---- */
-    portraitVisible:    { expression: '空虚眼', dx: 12, dy: 8, scale: 0.97, rotate: 1.2 },
-    portraitBrightness: { expression: '发光循环' },
-    portraitSaturation: { expression: '困困眼' }
+    portraitVisible:    { expression: FACE.shut, dx: 12, dy: 8, scale: 0.97, rotate: 1.2 },
+    portraitBrightness: { expression: FACE.plain },
+    portraitSaturation: { expression: FACE.half }
   };
 
   /**
@@ -404,9 +429,9 @@
       byValue: function (value) {
         /* 0 优先于方向：拖到底就是"声音被关掉"。
            其余情况 active() 已经保证了 voiceTrend 非空，所以只看方向。 */
-        if (value <= 0) { return '空虚眼'; }
+        if (value <= 0) { return FACE.shut; }
 
-        return voiceTrend === 'up' ? '发光循环' : '死鱼眼';
+        return voiceTrend === 'up' ? FACE.plain : FACE.half;
       }
     }
   ];
@@ -840,8 +865,8 @@
    */
   function openAnimus() {
     Animus.open({
-      kicker: '记 忆 归 档',
-      title: '甜味的坠落',
+      kicker: '试 住 记 录',
+      title: '附带原住户一名',
       /* 顶层**显式列出**五格，不用 null（null = 所有已注册的都上来）。
          声音/文字/显示/立绘 挂在「设置」这个文件夹里，不该摊在桌面上 ——
          参考图的桌面也是「选项」一个入口，不是四条散项。 */

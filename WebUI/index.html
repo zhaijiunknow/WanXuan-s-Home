@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>皖萱的家 · 游戏界面</title>
+<title>附带原住户一名 · 游戏界面</title>
 
 <!-- 主题变量 + 页面基础 + #stage 布局原语（与主菜单界面共用） -->
 <link rel="stylesheet" href="theme.css">
@@ -36,6 +36,9 @@
   <!-- 3. 幕标题 / 场景标题。数据来自 StoryStep.MarkerTitle，Unity 那边目前是死数据，这里先把它用起来。 -->
   <div id="chapter-banner"></div>
 
+  <!-- 3b. 第几天。试住期一个月，这里是现在过到第几天（数据来自场景标题上的 day）。 -->
+  <div id="day-badge" class="hidden"></div>
+
   <!-- 4. 对话层 -->
   <div id="dialogue-layer">
     <div id="name-plate" class="hidden"></div>
@@ -51,7 +54,8 @@
   <!-- 6. 结局层 -->
   <div id="ending-layer" class="hidden">
     <div id="ending-card">
-      <div id="ending-ornament">✦</div>
+      <!-- 柱子和刻痕：三道一直在，第四道只有《空房子》结局才显示（见 style.css）。 -->
+      <div id="ending-ornament"><i></i><i></i><i></i><i></i></div>
       <h1 id="ending-title"></h1>
       <p id="ending-message"></p>
       <button id="ending-restart" type="button">重新开始</button>
@@ -123,10 +127,15 @@
 <script src="animus/settings-module.js"></script>
 <script src="animus/memory-module.js"></script>
 
-<!-- 样本剧本：真实剧本《第一幕》的精简摘录，用于排版评审。
-     完整数据用 Unity 菜单 WanXuan/导出 Web 剧本（story.js） 生成 WebUI/story.js，
-     app.js 优先加载它，找不到才退回样本。 -->
+<!-- 样本剧本：只有序章，story.js 缺失时兜底用。
+     完整数据和这份样本都由 node WebUI/tools/build-story.js 从 完整剧本.txt 生成，
+     app.js 优先加载 story.js，找不到才退回样本。 -->
 <script src="story.sample.js"></script>
+
+<!-- 剧情规则引擎：分支、标签、向量、犹豫、结局判定。不碰 DOM。
+     只在 standalone 模式下由 app.js 使用，所以要排在 app.js 前面。 -->
+<script src="fx-text.js"></script>
+<script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
