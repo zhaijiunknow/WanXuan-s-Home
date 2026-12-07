@@ -16,9 +16,10 @@
 }
 
 html, body { background: transparent; }
-body.no-host { background: #0f0c09; }
+body.no-host:not(.vn-game) { background: #0f0c09; }      /* 游戏页也嵌着这一页（body 上有 vn-game），它有自己的底色 */
 
-#stage { color: var(--ink); overflow: hidden; }
+#stage { overflow: hidden; }
+#settings { color: var(--ink); }
 
 /* 整个设置页装在 #settings 里。嵌在桌面主菜单里时平时是关着的（见 settings.js 的 open / close）。 */
 #settings { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: opacity 260ms ease; }
@@ -29,12 +30,29 @@ body.no-host { background: #0f0c09; }
 #plane .dial-no { font-size: 22px; text-anchor: middle; }
 #liquid, #liquid-back { fill: var(--tea); transition: fill 320ms ease; }
 
+/* ---------- 平面那一整层，和应用时把它从圆窗往外揭开 ---------- */
+#flat { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* --iris 是圆窗现在的半径（settings.js 的 setIris 在改）。半径以内的平面界面全部挖掉；
+   减掉的 6px 是圆窗那圈描边的一半，让描边留在洞的外沿上。 */
+#flat.iris {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 960px 520px, transparent calc(var(--iris) - 7px), #000 calc(var(--iris) - 6px));
+  mask-image: radial-gradient(circle at 960px 520px, transparent calc(var(--iris) - 7px), #000 calc(var(--iris) - 6px));
+}
+
 /* ---------- 圆窗里的替身 ---------- */
 #window { position: absolute; left: 668px; top: 228px; width: 584px; height: 584px; border-radius: 50%; overflow: hidden; background: #2a231c; }
 #window img, #win-tea { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #win-bag { transition: transform 260ms cubic-bezier(.3, .9, .4, 1); filter: brightness(1.25); }
 #win-tea polygon { transition: fill 260ms ease; }
 body.hosted #window { display: none; }
+
+/* 浏览器预览里"喝一口"的比划：茶包提走，杯子凑到眼前停一下，再放回去。真正的动画在 Unity 里。 */
+@keyframes standin-sip { 0%, 100% { transform: none; } 32%, 68% { transform: translateY(9%) scale(1.5); } }
+@keyframes standin-bag-away { to { transform: translateY(-420px); opacity: 0; } }
+#window.sipping #win-desk, #window.sipping #win-tea { animation: standin-sip 2.1s ease-in-out 0.45s both; }
+#window.sipping #win-bag { animation: standin-bag-away 0.4s ease-in 0.4s forwards; }
 
 /* ---------- 拖动用的几块看不见的抓手 ---------- */
 /* 圆窗（滚轮）和纸签（上下拖）。纸签的位置由 settings.js 跟着茶包算。 */

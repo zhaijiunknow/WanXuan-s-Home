@@ -1,0 +1,22 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl ledger_cover
+Kd 0.5395 0.2086 0.1070
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_band
+Kd 0.2623 0.0908 0.0513
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_endpaper
+Kd 0.8148 0.7157 0.5271
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

@@ -258,6 +258,8 @@
       isControl: isControl,
       ending: ending,
       lookup: function (id) { return byId[id] || null; },
+      /** 读档：把存档时的状态（标签、向量、犹豫记录）原样装回来。 */
+      load: function (saved) { reset(); for (var key in saved) { state[key] = saved[key]; } },
       get state() { return state; }
     };
   }

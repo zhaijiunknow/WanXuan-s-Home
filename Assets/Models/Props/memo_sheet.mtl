@@ -1,0 +1,8 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl ledger_paper
+Kd 0.9216 0.8550 0.7157
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

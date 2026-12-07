@@ -72,6 +72,7 @@ public class WebUiServer : MonoBehaviour
     private volatile bool running;
     private string rootPath;
     private string modelRootPath;
+    private string savesRootPath;      // 手动存档的目录，挂在 /saves/ 下：游戏里的「记录」页要显示存档的截图
     private int port;
     private string startPage;
 
@@ -127,6 +128,9 @@ public class WebUiServer : MonoBehaviour
         {
             startPage = "index.html";
         }
+
+        // 要在主线程上取：伺服是在另一条线程上跑的，那里不能碰 Application.persistentDataPath。
+        savesRootPath = Path.GetFullPath(SaveSlotStore.Folder);
 
         modelRootPath = ResolveProjectPath(modelFolderPath);
         if (modelRootPath == null)
@@ -322,6 +326,12 @@ public class WebUiServer : MonoBehaviour
         {
             mountRoot = modelRootPath;
             relative = relative.Substring(modelMountPrefix.Length);
+        }
+
+        if (!string.IsNullOrEmpty(savesRootPath) && relative.StartsWith("saves/", StringComparison.OrdinalIgnoreCase))
+        {
+            mountRoot = savesRootPath;
+            relative = relative.Substring("saves/".Length);
         }
 
         var full = Path.GetFullPath(Path.Combine(mountRoot, relative.Replace('/', Path.DirectorySeparatorChar)));

@@ -1,0 +1,387 @@
+/* ============================================================
+   paper.css —— 游戏进行中的界面：全是纸做的东西
+   ------------------------------------------------------------
+   和桌面主菜单是一套东西：笔记本上撕下来的一条纸（对话）、便签（选项）、日历（第几天）、
+   翻开的笔记本（存档读档）。线是深棕色的，影子是硬边的 —— 桌面那套三渲二的画法。
+
+   这里管的是：
+     #place            左上角：现在在哪、什么时候
+     #calendar         右上角：试住第几天
+     #chapter-banner   换章时正中出来一下的章名
+     #dialogue-layer   对话的那条纸（里面是索引贴 #tabs、谁在说 #name-plate、正文 #dialogue-text、铅笔 #advance-indicator）
+     #choice-layer     选项的便签（.choice-button）和她的尾巴尖（.choice-tail）
+     #log              回看：对话那条纸往上长成的一整页
+     #book             记录：翻开的笔记本（存档读档）
+     #hint             一张临时贴出来的小条（「自动播放：开」这类）
+     #controls         开发用的几个开关，只在地址带 ?hud=1 时出现
+   结局卡、开发 HUD、交接的那层光还在 style.css。设置页在 settings/。
+
+   尺寸按 1920x1080 写，由 stage.js 等比缩放。
+   颜色都以 --p- 开头：settings.css 也往 :root 上放了 --paper / --ink / --mark，不能重名。
+
+   描边和影子的两种做法：
+     · 方的东西（便签、日历、照片、本子）用 border + box-shadow，便宜。
+     · 撕出来的边（对话纸、回看页）形状不规则，只能用 filter: drop-shadow（.cut）。
+       .cut 只加在**不会变的那层底**上（#strip-paper / #log-paper），字在它外面 ——
+       不然打字机每出一个字，整条纸连同五层影子都要重画一遍。
+   ============================================================ */
+
+:root {
+  --p-paper: #F6EEDC;
+  --p-paper-dim: #E9DCC0;
+  --p-ink: #2A211B;
+  --p-pencil: #8A8078;
+  --p-pencil-dark: #5F564F;
+  --p-line: #55382B;
+  --p-rule: #B3C6D0;
+  --p-margin: #E3A59A;
+  --p-seal: #CF3D2F;
+  --p-memo: #7FB0CC;
+  --p-tape: #F6E08E;
+  --p-cover: #C27E5C;
+  --p-cloth: #8C5540;
+  --p-shade: rgba(74, 52, 66, 0.38);
+  --fx-red: #CF3D2F;
+}
+
+.cut {
+  filter: drop-shadow(2px 0 0 var(--p-line)) drop-shadow(-2px 0 0 var(--p-line)) drop-shadow(0 2px 0 var(--p-line))
+          drop-shadow(0 -2px 0 var(--p-line)) drop-shadow(9px 11px 0 var(--p-shade));
+}
+
+/* ---------- 在哪 ---------- */
+#place {
+  position: absolute; left: 64px; top: 58px; padding: 10px 24px 10px 20px;
+  background: var(--p-paper); border: 2px solid var(--p-line); box-shadow: 7px 9px 0 var(--p-shade);
+  color: var(--p-ink); font-size: 26px; letter-spacing: 5px; white-space: nowrap;
+  transform: rotate(-1.2deg); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.3, .9, .4, 1);
+  pointer-events: none;
+}
+#place.hidden { opacity: 0; transform: translateX(-40px) rotate(-1.2deg); }
+#place small { margin-left: 14px; font-size: 20px; letter-spacing: 3px; color: #6b5a4c; }
+
+/* ---------- 第几天：一本日历 ---------- */
+#calendar {
+  position: absolute; right: 74px; top: 54px; width: 150px; text-align: center;
+  border: 2px solid var(--p-line); box-shadow: 7px 9px 0 var(--p-shade);
+  transform: rotate(2.2deg); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.3, .9, .4, 1);
+  pointer-events: none;
+}
+#calendar.hidden { opacity: 0; transform: translateY(-30px) rotate(2.2deg); }
+#calendar .head { height: 42px; line-height: 42px; padding-left: 10px; background: var(--p-seal); color: #FBF3E4; font-size: 22px; letter-spacing: 10px; }
+#calendar .num { height: 122px; line-height: 126px; background: var(--p-paper); border-top: 2px dashed rgba(85, 56, 43, 0.45); color: var(--p-ink); font-size: 96px; font-weight: bold; letter-spacing: -2px; }
+#calendar .foot { height: 34px; line-height: 30px; background: var(--p-paper); color: #6b5a4c; font-size: 19px; letter-spacing: 4px; }
+/* 换了一天：撕掉一页的那一下。 */
+#calendar.turn .num { animation: day-turn 0.5s cubic-bezier(.3, .9, .4, 1); }
+@keyframes day-turn { from { transform: translateY(-26px) rotate(-5deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 章名 ---------- */
+#chapter-banner {
+  position: absolute; left: 50%; top: 190px; padding: 26px 72px 24px; white-space: nowrap;
+  background: var(--p-paper); border: 2px solid var(--p-line); box-shadow: 9px 11px 0 var(--p-shade);
+  color: var(--p-ink); font-size: 50px; letter-spacing: 12px; text-indent: 12px;
+  opacity: 0; transform: translate(-50%, -18px) rotate(-1deg); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.3, .9, .4, 1);
+  pointer-events: none;
+}
+#chapter-banner.show { opacity: 1; transform: translate(-50%, 0) rotate(-1deg); }
+#chapter-banner::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--p-memo); }
+
+/* ---------- 临时贴出来的小条 ---------- */
+#hint {
+  position: absolute; left: 150px; bottom: 332px; padding: 10px 22px 9px;
+  background: var(--p-tape); border: 2px solid var(--p-line); color: var(--p-ink); font-size: 23px; letter-spacing: 3px;
+  opacity: 0; transform: translateY(12px) rotate(-1.2deg); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none;
+}
+#hint.show { opacity: 1; transform: rotate(-1.2deg); }
+
+/* ============================================================
+   对话：一条从笔记本上撕下来的纸
+   ============================================================ */
+#dialogue-layer {
+  position: absolute; left: 150px; right: 150px; bottom: 40px; height: 262px;
+  transition: transform 0.28s cubic-bezier(.3, .9, .4, 1), opacity 0.25s ease;
+}
+/* 选项出来、或者本子翻开的时候，纸缩下去，只露出上沿和索引贴。 */
+#dialogue-layer.hidden, #dialogue-layer.low { transform: translateY(196px); }
+#dialogue-layer.hidden #name-plate, #dialogue-layer.hidden #dialogue-text, #dialogue-layer.hidden #advance-indicator,
+#dialogue-layer.low #name-plate, #dialogue-layer.low #dialogue-text, #dialogue-layer.low #advance-indicator { opacity: 0; }
+
+#strip-paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* 上沿是撕出来的（clip-path 由 app.js 的 tearEdge 生成）。横线、页边线、两个活页孔。 */
+#strip-paper i {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(circle at 46px 82px, #5b4a42 0 12px, transparent 12.5px),
+    radial-gradient(circle at 46px 202px, #5b4a42 0 12px, transparent 12.5px),
+    linear-gradient(90deg, transparent 189px, var(--p-margin) 189px, var(--p-margin) 192px, transparent 192px),
+    repeating-linear-gradient(180deg, transparent 0 60px, var(--p-rule) 60px 62px) 0 10px,
+    var(--p-paper);
+}
+
+/* 谁在说：写在页边线左边。YUI 是墨色、粗、底下一道线；「我」是铅笔；别人是墨色、不加粗。 */
+#name-plate {
+  position: absolute; left: 76px; top: 72px; width: 104px; height: 62px; line-height: 62px; text-align: center;
+  color: var(--p-ink); font-size: 32px; letter-spacing: 1px; white-space: nowrap; transition: opacity 0.15s ease;
+}
+#name-plate.hidden { display: none; }
+#name-plate.yui { font-weight: bold; }
+#name-plate.me { color: var(--p-pencil); }
+#name-plate.len4 { font-size: 25px; letter-spacing: 0; }
+#name-plate.len5 { font-size: 20px; letter-spacing: 0; }
+#name-plate svg { position: absolute; left: 10px; bottom: 2px; display: none; }
+#name-plate.yui svg { display: block; }
+
+#dialogue-text {
+  position: absolute; left: 228px; right: 150px; top: 70px; margin: 0;
+  color: var(--p-ink); font-size: 42px; line-height: 62px; letter-spacing: 3px; white-space: pre-wrap; transition: opacity 0.15s ease;
+}
+/* 「我」说的和旁白是铅笔写的。 */
+#dialogue-layer.me #dialogue-text, #dialogue-layer.tell #dialogue-text { color: var(--p-pencil-dark); }
+#dialogue-text .caret { display: inline-block; width: 3px; height: 0.9em; margin-left: 5px; vertical-align: -0.1em; background: var(--p-pencil); animation: caret-blink 0.9s steps(1) infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* 写完了：右下角那支绿铅笔（桌上那支）。 */
+#advance-indicator { position: absolute; right: 74px; bottom: 46px; width: 96px; height: 14px; transform: rotate(-38deg); transform-origin: left center; animation: pen-tap 1.3s ease-in-out infinite; transition: opacity 0.15s ease; }
+#advance-indicator.hidden { display: none; }
+#advance-indicator i { position: absolute; left: 22px; right: 0; top: 0; bottom: 0; background: #3F8A44; border: 2px solid var(--p-line); border-left: 0; border-radius: 0 3px 3px 0; }
+#advance-indicator b { position: absolute; left: 0; top: 0; border-style: solid; border-width: 7px 22px 7px 0; border-color: transparent #EBCFA0 transparent transparent; }
+#advance-indicator u { position: absolute; left: 0; top: 4px; border-style: solid; border-width: 3px 8px 3px 0; border-color: transparent var(--p-ink) transparent transparent; }
+@keyframes pen-tap { 0%, 100% { transform: rotate(-38deg) translateX(0); } 50% { transform: rotate(-38deg) translateX(-7px); } }
+
+/* 索引贴：贴在纸的上沿，下半截被纸压着。开着的那一张是黄的、抬高一点。 */
+#tabs { position: absolute; right: 60px; top: -40px; display: flex; gap: 8px; }
+#tabs button, .tab {
+  width: 104px; height: 54px; padding: 7px 0 0; font: inherit; font-size: 22px; letter-spacing: 4px; text-indent: 4px;
+  background: var(--p-paper-dim); color: #6b5a4c; border: 2px solid var(--p-line); border-bottom: 0; border-radius: 9px 9px 0 0;
+  cursor: pointer; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+#tabs button:hover, .tab:hover { transform: translateY(-5px); color: var(--p-ink); }
+#tabs button.active, .tab.active { background: var(--p-tape); color: var(--p-ink); font-weight: bold; transform: translateY(-10px); }
+#tabs button.gap { margin-left: 22px; }
+
+/* ============================================================
+   选项：几张便签
+   ------------------------------------------------------------
+   一个节点里的选项要么全是话、要么全是行动（剧本附录第一节）：
+     话     .say  大一号、粗、墨色，前后是「」
+     行动   .do   铅笔灰；光标指着时描成墨色
+   只在标点处换行（换在哪由 app.js 的 choiceLines 定），所以 white-space: nowrap。
+   字号按这一条的长短分三档（.s / .m / .l），短的字大、便签小。
+   ============================================================ */
+#choice-layer { position: absolute; right: 96px; top: 272px; display: none; flex-direction: column; align-items: flex-end; gap: 26px; }
+#choice-layer.show { display: flex; }
+#choice-layer.four { top: 262px; gap: 18px; }
+
+.choice-button {
+  position: relative; display: block; padding: 34px 44px 24px 124px; min-width: 300px; text-align: left;
+  font: inherit; color: var(--p-ink); cursor: pointer;
+  background: var(--p-paper); border: 2px solid var(--p-line); box-shadow: 9px 11px 0 var(--p-shade);
+  --tilt: 0deg; --dx: 0px; --dy: 0px;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--tilt));
+  transition: transform 0.16s cubic-bezier(.3, .9, .4, 1), box-shadow 0.16s ease, opacity 0.3s ease, background 0.3s ease;
+  animation: slip-in 0.34s cubic-bezier(.3, .9, .4, 1) backwards;
+}
+.choice-button::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--p-memo); transition: background 0.3s ease; }
+.choice-button:nth-child(1) { --tilt: -1.4deg; margin-right: 26px; }
+.choice-button:nth-child(2) { --tilt: 1deg; margin-right: 64px; }
+.choice-button:nth-child(3) { --tilt: -0.6deg; margin-right: 8px; }
+.choice-button:nth-child(4) { --tilt: 1.3deg; margin-right: 48px; }
+@keyframes slip-in { from { opacity: 0; transform: translate(60px, -14px) rotate(4deg); } }
+
+.choice-key {
+  position: absolute; left: 30px; top: 34px; width: 50px; height: 50px; line-height: 46px; text-align: center;
+  font-size: 28px; color: var(--p-pencil); border: 3px solid var(--p-pencil); border-radius: 50% 46% 52% 48%;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.choice-words { position: relative; display: inline-block; vertical-align: top; padding-bottom: 16px; letter-spacing: 2px; white-space: nowrap; }
+.choice-button.says { padding-left: 150px; }
+.choice-words .do { color: var(--p-pencil-dark); transition: color 0.15s ease; }
+.choice-words .say { position: relative; color: var(--p-ink); font-weight: bold; }
+.choice-words .say i { font-style: normal; font-weight: normal; color: var(--p-pencil); }
+.choice-words .say i:first-child { position: absolute; left: -0.82em; }
+.choice-words.s .do { font-size: 50px; line-height: 66px; }  .choice-words.s .say { font-size: 60px; line-height: 76px; }
+.choice-words.m .do { font-size: 36px; line-height: 50px; }  .choice-words.m .say { font-size: 46px; line-height: 60px; }
+.choice-words.l .do { font-size: 31px; line-height: 45px; }  .choice-words.l .say { font-size: 40px; line-height: 54px; }
+
+/* 最后一行下面那道线：指着的时候从左往右画出来。 */
+.choice-under { position: absolute; left: 0; bottom: 0; width: 100%; height: 14px; }
+.choice-under path { stroke-dasharray: 540; stroke-dashoffset: 540; transition: stroke-dashoffset 0.28s ease; }
+
+.choice-button:hover, .choice-button:focus-visible, .choice-button.hover { --tilt: 0deg; --dx: -18px; --dy: -8px; box-shadow: 18px 22px 0 var(--p-shade); outline: none; }
+.choice-button:hover .do, .choice-button:focus-visible .do, .choice-button.hover .do { color: var(--p-ink); }
+.choice-button:hover .choice-key, .choice-button:focus-visible .choice-key, .choice-button.hover .choice-key { color: var(--p-ink); border-color: var(--p-ink); }
+.choice-button:hover .choice-under path, .choice-button:focus-visible .choice-under path, .choice-button.hover .choice-under path { stroke-dashoffset: 0; }
+
+/* 选定了：整条成了墨水，字母被红笔圈起来。没选的被橡皮擦掉。 */
+#choice-layer.done .choice-button { pointer-events: none; }
+.choice-button.picked { --tilt: -0.5deg; --dx: -44px; --dy: -6px; box-shadow: 14px 17px 0 var(--p-shade); }
+.choice-button.picked .do, .choice-button.picked .say i { color: var(--p-ink); }
+.choice-button.picked .choice-key { color: var(--p-seal); border-color: transparent; }
+.choice-button.picked .choice-under { visibility: hidden; }
+.choice-ring { position: absolute; left: 12px; top: 18px; }
+.choice-ring path { stroke-dasharray: 260; stroke-dashoffset: 260; animation: ring-draw 0.36s ease-out forwards; }
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+
+.choice-button.gone {
+  opacity: 0.6; box-shadow: none; border-color: rgba(85, 56, 43, 0.35);
+  background: repeating-linear-gradient(-28deg, transparent 0 22px, rgba(255, 255, 255, 0.5) 22px 40px), var(--p-paper-dim);
+}
+.choice-button.gone::before { background: #b9c7cf; }
+.choice-button.gone .do, .choice-button.gone .say, .choice-button.gone .say i { color: rgba(122, 113, 106, 0.28); }
+.choice-button.gone .choice-key { color: rgba(122, 113, 106, 0.28); border-color: rgba(122, 113, 106, 0.2); }
+.choice-button.gone .choice-under { visibility: hidden; }
+.choice-crumbs { position: absolute; right: 36px; bottom: -14px; animation: crumbs-in 0.3s ease-out backwards; }
+@keyframes crumbs-in { from { opacity: 0; transform: translateY(-10px); } }
+
+/* 她的尾巴尖：贴在日历旁边的一张小纸片。没选的这段时间它在动，快到时间了它停住。不出现数字。 */
+.choice-tail {
+  position: absolute; right: 166px; top: -202px; width: 104px; height: 124px;
+  background: var(--p-paper); border: 2px solid var(--p-line); box-shadow: 7px 9px 0 var(--p-shade);
+  transform: rotate(-3deg); animation: slip-in 0.4s cubic-bezier(.3, .9, .4, 1) 0.2s backwards; pointer-events: none;
+}
+#choice-layer.four .choice-tail { top: -192px; }
+#choice-layer.done .choice-tail { opacity: 0; transition: opacity 0.25s ease; }
+.choice-tail::before { content: ""; position: absolute; left: 26px; top: -11px; width: 52px; height: 22px; background: rgba(246, 224, 142, 0.92); transform: rotate(-4deg); }
+.choice-tail svg { position: absolute; left: 24px; top: 12px; width: 56px; height: 100px; overflow: visible; transform-origin: 62% 95%; animation: tail-sway 2.6s ease-in-out infinite; }
+.choice-tail path { fill: none; stroke: #3a2d27; stroke-width: 7; stroke-linecap: round; }
+.choice-tail.still svg { animation-play-state: paused; }
+@keyframes tail-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
+
+/* ============================================================
+   回看：对话那条纸往上长成了一整页
+   ============================================================ */
+#log { position: absolute; left: 150px; right: 150px; top: 46px; bottom: -8px; transition: transform 0.32s cubic-bezier(.3, .9, .4, 1), opacity 0.2s ease, visibility 0s; }
+#log.hidden { transform: translateY(1000px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.26s ease-in, opacity 0.2s ease 0.06s, visibility 0s linear 0.3s; }
+#log-paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#log-paper i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent 189px, var(--p-margin) 189px, var(--p-margin) 192px, transparent 192px), var(--p-paper); }
+/* 横线画在会滚的那一层上，跟着字一起走。越往上越淡。 */
+#log-scroll {
+  position: absolute; left: 0; right: 0; top: 30px; bottom: 26px; overflow-y: auto; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 190px); mask-image: linear-gradient(180deg, transparent 0, #000 190px);
+}
+#log-scroll::-webkit-scrollbar { display: none; }
+#log-lines { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; background: repeating-linear-gradient(0deg, var(--p-rule) 0 2px, transparent 2px 62px); }
+.log-row { position: relative; min-height: 62px; flex: none; }
+.log-row .who { position: absolute; left: 60px; top: 0; width: 126px; line-height: 62px; text-align: center; font-size: 29px; color: var(--p-ink); white-space: nowrap; }
+.log-row .who.len4 { font-size: 24px; } .log-row .who.len5 { font-size: 20px; }
+.log-row .say { margin: 0 110px 0 228px; font-size: 37px; line-height: 62px; letter-spacing: 2px; color: var(--p-ink); }
+.log-row.yui .who { font-weight: bold; }
+.log-row.me .who { color: var(--p-pencil); }
+.log-row.me .say, .log-row.tell .say { color: var(--p-pencil-dark); }
+.log-row.day .chip { position: absolute; left: 66px; top: 8px; width: 110px; height: 46px; line-height: 42px; text-align: center; background: var(--p-seal); border: 2px solid var(--p-line); color: #FBF3E4; font-size: 21px; letter-spacing: 2px; }
+.log-row.day .say { font-size: 29px; letter-spacing: 6px; color: var(--p-pencil-dark); }
+.log-row.pick .who { color: var(--p-seal); font-size: 27px; }
+.log-row.pick .say { font-weight: bold; }
+.log-row.pick .ring { position: absolute; left: 92px; top: 2px; }
+.log-row.ghost .who { color: rgba(122, 113, 106, 0.36); font-size: 25px; }
+.log-row.ghost .say { color: rgba(122, 113, 106, 0.36); font-size: 32px; }
+#log-empty { position: absolute; left: 228px; bottom: 60px; font-size: 32px; letter-spacing: 3px; color: var(--p-pencil); }
+#log-close { position: absolute; right: 60px; top: -40px; height: 64px; z-index: -1; }
+
+/* ============================================================
+   记录：翻开的笔记本（存档读档）
+   ------------------------------------------------------------
+   就是桌上那本。右页是「现在」（当前画面的照片 + 记下来），左页是「记过的」（一页两条）。
+   翻的就是卷着角的那一页：右页的角 = 往前翻更早的，左页的角 = 翻回来。和桌面上那本一致。
+   ============================================================ */
+#book { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: opacity 0.22s ease, visibility 0s; }
+#book.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+#book-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(230, 200, 152, 0.84); }      /* 房间退到后面，盖一层桌面的颜色 */
+#book-frame {
+  position: absolute; left: 190px; top: 70px; width: 1540px; height: 850px;
+  background: var(--p-cover); border: 2px solid var(--p-line); box-shadow: 12px 14px 0 var(--p-shade);
+  transition: transform 0.3s cubic-bezier(.3, .9, .4, 1);
+}
+#book.hidden #book-frame { transform: translateY(40px) rotate(-1deg); }
+.book-page { position: absolute; top: 16px; bottom: 20px; width: 742px; background: repeating-linear-gradient(180deg, transparent 0 55px, var(--p-rule) 55px 57px) 0 40px, var(--p-paper); color: var(--p-ink); overflow: hidden; }
+.book-page.left { left: 18px; }
+.book-page.right { right: 18px; }
+.book-page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; background: var(--p-margin); pointer-events: none; }
+.book-page.left::after { left: 70px; } .book-page.right::after { left: 62px; }
+#book-spine { position: absolute; left: 760px; top: 0; bottom: 0; width: 20px; background: var(--p-cloth); }
+#book-ribbon { position: absolute; left: 792px; top: 16px; bottom: -46px; width: 14px; background: #D2503F; border: 2px solid var(--p-line); border-top: 0; }
+.book-page .heading { position: absolute; top: 34px; font-size: 30px; letter-spacing: 8px; color: var(--p-pencil-dark); }
+.book-page.left .heading { left: 104px; } .book-page.right .heading { left: 98px; }
+.pencil { color: var(--p-pencil-dark); }
+
+.book-photo { position: relative; padding: 11px 11px 13px; background: #FBF8EE; border: 2px solid var(--p-line); box-shadow: 6px 8px 0 var(--p-shade); }
+.book-photo::before { content: ""; position: absolute; left: 50%; top: -15px; width: 96px; height: 28px; margin-left: -48px; background: rgba(246, 224, 142, 0.92); transform: rotate(-3deg); }
+.book-photo img, .book-photo .blank { display: block; width: 100%; height: 100%; object-fit: cover; background: #c9c5ba; }
+
+.book-entry { position: absolute; left: 104px; right: 30px; height: 300px; }
+.book-entry.one { top: 96px; } .book-entry.two { top: 426px; }
+.book-entry .book-photo { position: absolute; left: 0; top: 0; width: 336px; height: 204px; }
+.book-entry.one .book-photo { transform: rotate(-1.6deg); } .book-entry.two .book-photo { transform: rotate(1.2deg); }
+.book-entry .note { position: absolute; left: 368px; top: 2px; font-size: 30px; line-height: 55px; letter-spacing: 2px; white-space: nowrap; }
+.book-entry .note b { font-size: 36px; margin-right: 14px; }
+.book-entry .note small { display: block; font-size: 25px; letter-spacing: 1px; color: var(--p-pencil-dark); }
+.book-entry .acts { position: absolute; left: 368px; top: 172px; display: flex; gap: 22px; opacity: 0.55; transition: opacity 0.15s ease; }
+.book-entry:hover .acts { opacity: 1; }
+.book-act { position: relative; padding: 2px 4px 10px; border: 0; background: none; font: inherit; font-size: 27px; letter-spacing: 2px; color: var(--p-pencil-dark); white-space: nowrap; cursor: pointer; }
+.book-act.strong { color: var(--p-ink); font-weight: bold; }
+.book-act:hover { color: var(--p-seal); }
+.book-act::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 3px; height: 4px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.18s ease; }
+.book-act.strong::after, .book-act:hover::after { transform: scaleX(1); }
+#book-empty { position: absolute; left: 104px; top: 110px; font-size: 30px; line-height: 55px; letter-spacing: 3px; color: var(--p-pencil); }
+#book-pageno { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 24px; letter-spacing: 4px; color: var(--p-pencil); }
+
+#book-now { position: absolute; left: 98px; top: 96px; right: 44px; }
+#book-now .book-photo { width: 560px; height: 340px; transform: rotate(1deg); }
+#book-now .cap { margin-top: 24px; font-size: 30px; line-height: 55px; letter-spacing: 2px; white-space: nowrap; }
+#book-now .cap b { font-size: 36px; margin-right: 18px; }
+#book-write { position: absolute; left: 92px; top: 588px; padding: 0 6px 16px; border: 0; background: none; font: inherit; font-size: 54px; font-weight: bold; letter-spacing: 8px; color: var(--p-ink); cursor: pointer; }
+#book-write svg { position: absolute; left: 0; bottom: 0; }
+#book-write:hover { color: var(--p-seal); }
+#book-write:disabled { color: var(--p-pencil); cursor: default; font-weight: normal; }
+#book-write:disabled svg { display: none; }
+#book-note { position: absolute; left: 98px; top: 700px; right: 40px; font-size: 24px; line-height: 55px; letter-spacing: 2px; color: var(--p-pencil); }
+
+/* 卷着的页角。 */
+.book-corner { position: absolute; bottom: 0; width: 78px; height: 78px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.16s cubic-bezier(.3, .9, .4, 1); }
+.book-corner::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #cbbd9e; }
+.book-corner::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #EFE6D2; filter: drop-shadow(0 0 0 var(--p-line)); }
+.book-corner.older { right: 0; transform-origin: 100% 100%; } .book-corner.newer { left: 0; transform-origin: 0 100%; }
+.book-corner.older::before { clip-path: polygon(100% 0, 100% 100%, 0 100%); } .book-corner.older::after { clip-path: polygon(100% 0, 0 100%, 0 30%, 70% 0); background: linear-gradient(135deg, #EFE6D2 50%, #d8ccb2 50%); }
+.book-corner.newer::before { clip-path: polygon(0 0, 0 100%, 100% 100%); } .book-corner.newer::after { clip-path: polygon(0 0, 100% 100%, 100% 30%, 30% 0); background: linear-gradient(225deg, #EFE6D2 50%, #d8ccb2 50%); }
+.book-corner:hover { transform: scale(1.45); }
+.book-corner.hidden { display: none; }
+
+/* 合上本子 = 回到桌面（主菜单就是那张桌子）。 */
+#book-leave { position: absolute; left: 236px; top: 918px; padding: 9px 26px 8px; background: var(--p-memo); border: 2px solid var(--p-line); box-shadow: 7px 9px 0 var(--p-shade); color: #1f3340; font: inherit; font-size: 24px; letter-spacing: 5px; transform: rotate(-1.4deg); cursor: pointer; transition: transform 0.15s ease; }
+#book-leave:hover { transform: translateY(-5px) rotate(0deg); }
+
+/* 确认：一张压在本子上的便签。 */
+#book-ask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(74, 52, 66, 0.28); transition: opacity 0.18s ease; }
+#book-ask.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+#book-ask .slip { position: absolute; left: 640px; top: 360px; width: 640px; padding: 50px 46px 34px; background: var(--p-paper); border: 2px solid var(--p-line); box-shadow: 12px 14px 0 var(--p-shade); transform: rotate(-1.2deg); color: var(--p-ink); font-size: 38px; line-height: 58px; letter-spacing: 3px; }
+#book-ask .slip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: var(--p-memo); }
+#book-ask small { display: block; margin-top: 6px; font-size: 27px; letter-spacing: 2px; color: var(--p-pencil-dark); }
+#book-ask .row { margin-top: 30px; display: flex; gap: 56px; }
+#book-ask .row .book-act { font-size: 38px; letter-spacing: 6px; }
+
+/* ---------- 开发用的几个开关：地址带 ?hud=1 才有 ---------- */
+#controls { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: none; gap: 10px; }
+body.dev #controls { display: flex; }
+#controls button { padding: 6px 16px; font: inherit; font-size: 18px; letter-spacing: 2px; color: var(--p-ink); background: rgba(246, 238, 220, 0.86); border: 2px solid var(--p-line); border-radius: 6px; cursor: pointer; }
+#controls button.active { background: var(--p-tape); }
+
+/* ---------- 收起界面 / 设置页开着 ---------- */
+body.ui-hidden #dialogue-layer, body.ui-hidden #calendar, body.ui-hidden #place, body.ui-hidden #chapter-banner,
+body.ui-hidden #hint, body.ui-hidden #controls { opacity: 0; pointer-events: none; }
+body.in-settings #calendar, body.in-settings #place, body.in-settings #log, body.in-settings #book { visibility: hidden; }
+/* 回看、记录开着的时候，场景条和日历让开（不然从纸边露出半截）。结局卡出来时也一样。 */
+body.paging #calendar, body.paging #place, body.at-ending #calendar, body.at-ending #place { opacity: 0; }
+body.at-ending #dialogue-layer { transform: translateY(196px); }
+body.at-ending #name-plate, body.at-ending #dialogue-text, body.at-ending #advance-indicator { opacity: 0; }
+
+/* ---------- 从主菜单进来的那一下：纸从下面升上来 ---------- */
+body.handoff-arriving:not(.ui-hidden) #dialogue-layer:not(.hidden) { animation: strip-arrive 380ms cubic-bezier(.22, .9, .3, 1) backwards; }
+@keyframes strip-arrive { from { opacity: 0; transform: translateY(60px); } }
+
+/* 记录页开着时，纸条（连同索引贴）要在本子上面。 */
+#log, #book { z-index: 4; }
+#dialogue-layer.low { z-index: 5; }
+#hint { z-index: 6; }
+
+/* 「这一页还是空的」「还没有记过什么」：有内容时不显示。 */
+#log-empty.hidden, #book-empty.hidden { display: none; }

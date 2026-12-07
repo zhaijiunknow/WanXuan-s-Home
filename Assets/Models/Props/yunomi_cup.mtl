@@ -1,21 +1,14 @@
 # 由 Tools/props/build-props.mjs 生成，不要手改。
 
 newmtl cup_clay
-Kd 0.9137 0.8863 0.8235
+Kd 0.9047 0.8632 0.7758
 Ka 0 0 0
 Ks 0 0 0
 d 1
 illum 1
 
 newmtl cup_glaze
-Kd 0.3098 0.4353 0.5412
-Ka 0 0 0
-Ks 0 0 0
-d 1
-illum 1
-
-newmtl saucer_wood
-Kd 0.4196 0.2902 0.2000
+Kd 0.2747 0.4508 0.6038
 Ka 0 0 0
 Ks 0 0 0
 d 1

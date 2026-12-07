@@ -47,7 +47,7 @@ public static class StoryScriptImporter
         var steps = BuildSteps(importResult);
 
         SetField(asset, "storyId", "wanxuan_long_story");
-        SetField(asset, "storyTitle", "附带原住户一名");
+        SetField(asset, "storyTitle", "谁的家");
         SetField(asset, "steps", steps);
 
         EditorUtility.SetDirty(asset);

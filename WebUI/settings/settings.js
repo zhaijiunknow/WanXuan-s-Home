@@ -29,12 +29,19 @@
      换页   项名、选项、这一页的几行整块往上漂出去，新的一行一行落进来
    每落下一块，水面晃一下。
 
+   换页时圆窗里的茶包也换：旧的横着滑出圆窗，换了纸签颜色的新茶包从另一边滑进来
+   （Unity 里是 3D 的茶包在动，见 DeskMenu.cs；浏览器预览时是替身图在动，见 swapBag）。
+
+   应用（回车）时：圆窗放大到整个画面，播一段把茶端起来喝一口的动画，然后关掉设置页回主菜单（见 drink）。
+
    和 C# 的往来（协议在 bridge.js）：
      发  settings.request            要一份当前设置
      收  settings.apply  { ... }     C# 给的当前设置
      发  settings.changed { ... }    喝一口时发出整份设置（和旧设置页同名，WebSettingsChannel 直接认）
-     发  settings.dip { page, key, value }   每次调整都发，value 是 0~1。
-         ⚠ C# 那边还没有接这一条 —— 以后用它去挪 3D 的茶包、换茶汤的颜色。
+     发  settings.dip { page, key, value, dir }   每次调整、换项、换页都发。value 是 0~1；
+         dir 只在换页时有：1 往后翻、-1 往前翻。DeskMenu.cs 照它摆 3D 的茶包和茶汤
+     发  settings.drink              点了应用，请 Unity 播喝茶的动画
+     收  settings.drank              喝完了，可以关掉设置页了
    键名和旧设置页（animus/settings-module.js）一致；下面标了「新」的五项 C# 还不认识，
    目前只存在浏览器的 localStorage 里。
 
@@ -59,24 +66,25 @@
        #window   圆窗里的替身（只在浏览器预览时显示）：桌面和茶杯、茶包、茶汤，三层叠起来
        #plane    平面那一层：纸、茶的液面、被液面切成两色的大数字和表盘
                  前景画两遍（墨色一遍、纸色一遍），纸色那遍只在液面以下露出来
-       .side     右边的文字，同样两层，按液面各裁一半 */
+       .side     右边的文字，同样两层，按液面各裁一半
+       #flat     除了圆窗里的替身，所有平面的东西都装在它里面：应用时要把这一整层从圆窗往外"揭开" */
   var TEMPLATE =
     '<div id="window" aria-hidden="true"><img id="win-desk" alt=""><img id="win-bag" alt="">' +
       '<svg id="win-tea" viewBox="0 0 1 1" preserveAspectRatio="none"><polygon></polygon></svg></div>' +
-    '<svg id="plane" viewBox="0 0 1920 1080" aria-hidden="true"><defs>' +
+    '<div id="flat"><svg id="plane" viewBox="0 0 1920 1080" aria-hidden="true"><defs>' +
       '<clipPath id="outside-window"><path clip-rule="evenodd" d="M0 0H1920V1080H0Z M960 228A292 292 0 1 0 960 812A292 292 0 1 0 960 228Z"/></clipPath>' +
       '<clipPath id="under-liquid"><path id="liquid-clip"/></clipPath></defs>' +
       '<g clip-path="url(#outside-window)"><rect width="1920" height="1080" fill="#F1E7D0"/>' +
         '<path id="liquid-back" opacity="0.35"/><g id="fg-ink" color="#1B1510" fill="#1B1510"></g><path id="liquid"/>' +
         '<g clip-path="url(#under-liquid)"><g id="leaves" fill="#000" opacity="0.14"></g><g id="fg-paper" color="#F1E7D0" fill="#F1E7D0"></g></g></g>' +
-      '<circle cx="960" cy="520" r="292" fill="none" stroke="#1B1510" stroke-width="12"/>' +
+      '<circle id="ring" cx="960" cy="520" r="292" fill="none" stroke="#1B1510" stroke-width="12"/>' +
       '<circle id="dial-hit" cx="960" cy="520" r="336" fill="none" stroke="transparent" stroke-width="76" pointer-events="stroke"/></svg>' +
     '<div id="window-hit"><div id="bag-grip"></div></div><div id="big-hit"></div>' +
     '<div id="page-title">设置</div>' +
     '<div id="side-ink" class="side"></div><div id="side-paper" class="side" aria-hidden="true"></div>' +
     '<div id="hints"><span><kbd>↑ ↓</kbd>选择</span><span><kbd>← →</kbd>调整</span><span><kbd>Q E</kbd>换页</span>' +
       '<button type="button" id="hint-apply"><kbd>回车</kbd>应用</button>' +
-      '<button type="button" id="hint-cancel"><kbd>Esc</kbd>取消</button><span id="toast" aria-live="polite"></span></div>';
+      '<button type="button" id="hint-cancel"><kbd>Esc</kbd>取消</button><span id="toast" aria-live="polite"></span></div></div>';
 
   var host = document.getElementById('settings');
   host.innerHTML = TEMPLATE;
@@ -185,7 +193,8 @@
     stage: $('stage'), hints: $('hints'), toast: $('toast'), win: $('window'), bag: $('win-bag'),
     tea: document.querySelector('#win-tea polygon'), ink: $('fg-ink'), paper: $('fg-paper'),
     liquid: $('liquid'), liquidBack: $('liquid-back'), liquidClip: $('liquid-clip'), leaves: $('leaves'),
-    winHit: $('window-hit'), grip: $('bag-grip'), dialHit: $('dial-hit'), bigHit: $('big-hit')
+    winHit: $('window-hit'), grip: $('bag-grip'), dialHit: $('dial-hit'), bigHit: $('big-hit'),
+    flat: $('flat'), ring: $('ring')
   };
 
   /* 右边的文字有两层，结构完全一样。下面凡是画右边的函数都用 eachSide 两层各做一遍。 */
@@ -217,7 +226,12 @@
   var draft = copy(saved);
   var pageAt = 0, rowAt = 0;
   var isOpen = false;
-  var sampleDelay = null, toastTimer = null, closeTimer = null;
+  var busy = false;            // 正在播喝茶的动画：这段时间不接受任何操作
+  var pageDir = 0;             // 刚换了页的话是往哪边翻的（1 往后、-1 往前），告诉 C# 之后清零
+  var bagShift = 0;            // 替身茶包横着偏出去多少（换页的过场里用）
+  var bagRaised = false;       // 替身茶包被提到了杯口上方（换页的过场里用）
+  var bagSwapping = false, swapTimers = [], drinkTimer = null;
+  var sampleDelay = null, toastTimer = null;
 
   function copy(o) { var r = {}; for (var k in o) { r[k] = o[k]; } return r; }
 
@@ -402,6 +416,7 @@
 
   var WINDOW_PX = 584;                 // 圆窗所在的正方形的边长
   var BAG_TRAVEL_M = 0.057;            // 茶包从提起到浸没走多远（DeskMenu.cs 的 BagLifted.y - BagSunk.y）
+  var BAG_SWAP_CLEARANCE_M = 0.012;    // 换页时茶包横移的高度比"完全提起"再高多少（DeskMenu.cs 的 BagSwapClearance）
   var TAG_ABOVE_BAG_M = 0.072;         // 纸签的中心比袋底高多少（build-props.mjs 的 teabagHang）
 
   /** 茶包走完整个行程，在画面上是多少像素（按 1920x1080 的设计尺寸）。 */
@@ -415,15 +430,59 @@
     if (!p) { return; }
 
     var dx = (p.bagTo[0] - p.bagFrom[0]) * v * WINDOW_PX, dy = (p.bagTo[1] - p.bagFrom[1]) * v * WINDOW_PX;
-    dom.bag.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+
+    /* 换页的过场里茶包被提到杯口上方（bagRaised），不按数值摆；纸签的抓手仍然按数值算。 */
+    var bagY = bagRaised ? -bagTravel() * BAG_SWAP_CLEARANCE_M / BAG_TRAVEL_M : dy;
+    dom.bag.style.transform = 'translate(' + ((bagRaised ? 0 : dx) + bagShift).toFixed(1) + 'px,' + bagY.toFixed(1) + 'px)';
 
     /* 纸签上的抓手跟着茶包走（3D 的茶包在 Unity 里，网页看不见它，只能按同一套数算出纸签在哪）。 */
     var tagX = p.bagFrom[0] * WINDOW_PX + dx;
     var tagY = p.bagFrom[1] * WINDOW_PX + dy - bagTravel() * TAG_ABOVE_BAG_M / BAG_TRAVEL_M;
     dom.grip.style.transform = 'translate(' + (tagX - 50).toFixed(1) + 'px,' + (tagY - 46).toFixed(1) + 'px)';
 
+    if (bagSwapping) { return; }       // 旧茶包还没滑出去，茶色先不换
+
     var c = [0, 1, 2].map(function (i) { return Math.round(cup[0][i] + (cup[1][i] - cup[0][i]) * v); });
     dom.tea.setAttribute('fill', 'rgb(' + c.join(',') + ')');
+  }
+
+  /**
+   * 换页时替身茶包的过场，和 DeskMenu.cs 的 SwapBag 是同一个动作：
+   *   提出杯口 → 横着滑出圆窗 → 换成新一页的图，从另一边滑到杯口上方 → 落到这一项的深度
+   * 先提起来再横移，是因为茶包平时浸在杯子里，直接横着走会从杯壁穿过去。
+   * dir = 1 往后翻（旧的往左出、新的从右进），-1 反过来。
+   */
+  function swapBag(dir) {
+    function later(ms, fn) { swapTimers.push(window.setTimeout(fn, ms)); }
+
+    stopBagSwap();
+    bagSwapping = true;        // 茶色先不换，等旧茶包出去了再换
+    bagRaised = true;
+    drawWindow();
+
+    later(230, function () { bagShift = -dir * 380; drawWindow(); });
+
+    later(460, function () {
+      dom.bag.src = BASE + 'preview/bag_' + pageAt + '.png';
+      dom.bag.style.transition = 'none';
+      bagShift = dir * 380;
+      drawWindow();
+      void dom.bag.offsetWidth;          // 让"瞬间挪到另一边"先生效，再恢复过渡滑回来
+      dom.bag.style.transition = '';
+      bagShift = 0;
+      bagSwapping = false;
+      drawWindow();
+    });
+
+    later(730, function () { bagRaised = false; drawWindow(); });
+  }
+
+  function stopBagSwap() {
+    swapTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    swapTimers = [];
+    bagSwapping = false;
+    bagRaised = false;
+    bagShift = 0;
   }
 
   /* ============================================================
@@ -748,7 +807,9 @@
 
   /** 告诉 C# 现在是哪一页的茶、茶包该浸多深（3D 的茶包和茶汤照这个摆）。 */
   function sendDip() {
-    if (isOpen) { VNBridge.send('settings.dip', { page: page().id, key: row().key, value: value() }); }
+    if (!isOpen) { return; }
+    VNBridge.send('settings.dip', { page: page().id, key: row().key, value: value(), dir: pageDir });
+    pageDir = 0;
   }
 
   /**
@@ -761,7 +822,8 @@
 
     clearDrops();
     document.documentElement.style.setProperty('--tea', page().color);
-    dom.bag.src = BASE + 'preview/bag_' + pageAt + '.png';
+    if (how === 'page' && pageDir) { swapBag(pageDir); }
+    else { dom.bag.src = BASE + 'preview/bag_' + pageAt + '.png'; }
 
     eachSide(function (side) {
       if (how === 'page') { floatAway(side, side.body); }
@@ -778,8 +840,10 @@
   }
 
   function goPage(index) {
+    var dir = index >= pageAt ? 1 : -1;          // 在绕回去之前算：从最后一页按"下一页"也算往后翻
     index = (index + PAGES.length) % PAGES.length;
-    if (index === pageAt) { return; }
+    if (index === pageAt || busy) { return; }
+    pageDir = dir;
     pageAt = index;
     rowAt = 0;
     showPage(0.5, 'page');
@@ -835,8 +899,10 @@
     toastTimer = window.setTimeout(function () { dom.toast.classList.remove('show'); }, 1500);
   }
 
-  /** 应用：保存。液面先降到底（像被喝掉了，右边的字都落下来不漂了），再回到这一项的高度。 */
+  /** 应用：保存，然后喝一口。 */
   function apply() {
+    if (busy) { return; }
+
     saved = copy(draft);
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (error) { /* 存不了就只在这一次有效 */ }
 
@@ -844,20 +910,81 @@
     for (var k in saved) { out[k] = saved[k]; }
     VNBridge.send('settings.changed', out);
 
-    water.target = LEVEL_EMPTY;
-    updateFloat();
-    poke(0.6);
-    toast('已保存。');
+    drink();
+  }
 
-    /* 嵌在主菜单里：喝完就把茶杯放下（关上）。单独打开：茶再满回来。 */
-    window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(function () {
-      if (EMBEDDED) { close('applied'); } else { setLevel(value(), 0.4); }
-    }, EMBEDDED ? 560 : 420);
+  /* ---------- 喝一口：圆窗放大到全屏，喝茶，再收场 ---------- */
+
+  var IRIS_CLOSED = 292, IRIS_OPEN = 1180;      // 圆窗平时的半径；放大到盖住整个画面要多大
+
+  function setIris(radius) {
+    dom.flat.style.setProperty('--iris', radius.toFixed(1) + 'px');
+    dom.ring.setAttribute('r', radius.toFixed(1));
+    dom.win.style.transform = radius > IRIS_CLOSED ? 'scale(' + (radius / IRIS_CLOSED).toFixed(3) + ')' : '';
+  }
+
+  function animateIris(from, to, ms, done) {
+    var start = window.performance.now();
+
+    (function frame(now) {
+      var t = Math.min(1, (now - start) / ms);
+      var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      setIris(from + (to - from) * eased);
+      if (t < 1) { window.requestAnimationFrame(frame); } else if (done) { done(); }
+    })(start);
+  }
+
+  /**
+   * 圆窗放大到整个画面 → 喝茶 → 收场。
+   * 喝茶的动画在 Unity 里（DeskMenu.cs 的 Drink），播完它会回一条 settings.drank。
+   * 浏览器预览没有 Unity：让替身图比划一下，到时间自己收场。
+   */
+  function drink() {
+    busy = true;
+    clearDrops();
+
+    dom.flat.classList.add('iris');
+    animateIris(IRIS_CLOSED, IRIS_OPEN, 520);
+    VNBridge.send('settings.drink', {});
+
+    if (!VNBridge.hasHost()) { dom.win.classList.add('sipping'); }
+
+    /* 有 Unity 时等它说喝完；这个定时器只是兜底，免得消息丢了页面卡在全屏的画面上。 */
+    window.clearTimeout(drinkTimer);
+    drinkTimer = window.setTimeout(finishDrink, VNBridge.hasHost() ? 6000 : 2700);
+  }
+
+  function finishDrink() {
+    if (!busy) { return; }
+
+    window.clearTimeout(drinkTimer);
+    dom.win.classList.remove('sipping');
+
+    if (EMBEDDED) {
+      /* 嵌在主菜单里：就这样关掉（整层淡出），圆窗等看不见了再悄悄收回原样。 */
+      close('applied');
+      window.setTimeout(resetIris, 320);
+      return;
+    }
+
+    /* 单独打开：圆窗收回去，茶再满上。 */
+    animateIris(IRIS_OPEN, IRIS_CLOSED, 460, function () {
+      resetIris();
+      setLevel(value(), 0.4);
+      toast('已保存。');
+    });
+  }
+
+  function resetIris() {
+    setIris(IRIS_CLOSED);
+    dom.flat.classList.remove('iris');
+    busy = false;
   }
 
   /** 取消：退回上次保存的值。 */
   function cancel() {
+    if (busy) { return; }
+
     draft = copy(saved);
     FxText.level(draft.textFx);
 
@@ -869,16 +996,25 @@
 
   /* ---------- 打开 / 关上 ---------- */
 
-  /** 打开：从上次保存的值开始，茶从杯底涨上来。 */
+  /** 打开：从上次保存的值开始，茶从杯底涨上来；平面界面从四周合拢到圆窗。 */
   function open() {
-    window.clearTimeout(closeTimer);
+    window.clearTimeout(drinkTimer);
+    resetIris();
     isOpen = true;
+    pageDir = 0;
     draft = copy(saved);
     host.classList.remove('closed');
 
     water.level = LEVEL_EMPTY;
     water.speed = 0;
     showPage(0.4, 'open');
+
+    /* 过渡：平面界面从画面四周合拢到圆窗（和应用时的"揭开"正好反过来），
+       Unity 那边同时把镜头从主菜单的机位推到茶杯跟前（DeskMenu.cs 的 BlendCameraToWindow）。合拢完之前不接受操作。 */
+    busy = true;
+    dom.flat.classList.add('iris');
+    setIris(IRIS_OPEN);
+    animateIris(IRIS_OPEN, IRIS_CLOSED, 560, resetIris);
   }
 
   function close(reason) {
@@ -887,6 +1023,7 @@
     isOpen = false;
     host.classList.add('closed');
     window.clearTimeout(sampleDelay);
+    stopBagSwap();
     clearDrops();
     eachSide(function (side) { window.clearTimeout(side.nameTimer); window.clearTimeout(side.sampleTimer); });
 
@@ -901,7 +1038,7 @@
   document.addEventListener('keydown', function (event) {
     var key = event.key;
 
-    if (!isOpen) { return; }
+    if (!isOpen || busy) { return; }
 
     if (key === 'ArrowUp') { goRow(rowAt - 1); }
     else if (key === 'ArrowDown') { goRow(rowAt + 1); }
@@ -947,7 +1084,7 @@
     var from = null;
 
     el.addEventListener('pointerdown', function (event) {
-      if (!isOpen || event.button > 0) { return; }
+      if (!isOpen || busy || event.button > 0) { return; }
 
       var note = before ? before(event) : null;
       from = { x: event.clientX, y: event.clientY, v: value(), scale: stageScale(), note: note };
@@ -1011,6 +1148,7 @@
   /* ---------- 和 C# 的往来 ---------- */
 
   VNBridge.subscribe(function (type, payload) {
+    if (type === 'settings.drank') { finishDrink(); return; }
     if (type !== 'settings.apply') { return; }
 
     hostBase = copy(payload.settings || payload);

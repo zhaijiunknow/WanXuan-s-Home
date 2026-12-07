@@ -1,7 +1,7 @@
 # 由 Tools/props/build-props.mjs 生成，不要手改。
 
 newmtl tea_liquid
-Kd 0.6118 0.4784 0.2353
+Kd 0.5776 0.2423 0.0497
 Ka 0 0 0
 Ks 0 0 0
 d 1

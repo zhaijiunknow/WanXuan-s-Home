@@ -11,20 +11,24 @@
 body.no-host #desk-standin, body.no-host #desk-spots { display: block; }
 #desk-spots i { position: absolute; cursor: pointer; }
 
-#desk-title { position: absolute; left: 76px; top: 64px; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
-#desk-title h1 { margin: 0; font-size: 60px; font-weight: 900; letter-spacing: 10px; }
-#desk-title p { margin: 16px 0 0 4px; font-size: 22px; letter-spacing: 5px; opacity: 0.82; }
-
-/* 光标指着的东西是什么、点下去会怎样。 */
+/* 提示写在一张便签上，放在桌面右下角的空处。平时没有；只在光看物件上的字不够的时候才贴出来
+   （比如"先拿起笔"）。#desk-label 这个 id 是沿用的，内容由 desk.js 的 describe() 决定。 */
 #desk-label {
-  position: absolute; left: 0; right: 0; bottom: 78px; text-align: center; font-size: 34px; letter-spacing: 6px;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); opacity: 0; transform: translateY(8px);
-  transition: opacity 160ms ease, transform 160ms ease; pointer-events: none;
+  position: absolute; right: 96px; bottom: 84px; max-width: 380px; padding: 30px 30px 24px;
+  background: #F3E7A6; color: #1B1510; font-size: 27px; line-height: 1.55; letter-spacing: 3px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35); --fx-red: #B8391C;
+  opacity: 0; transform: translateY(26px) rotate(2deg);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(.3, .9, .4, 1); pointer-events: none;
 }
-#desk-label.show { opacity: 1; transform: none; }
+/* 顶上一截胶带。 */
+#desk-label::before {
+  content: ""; position: absolute; left: 50%; top: -13px; width: 92px; height: 26px; margin-left: -46px;
+  background: rgba(241, 231, 208, 0.72); transform: rotate(-2deg);
+}
+#desk-label.show { opacity: 1; transform: rotate(-3deg); }
 
 /* 设置开着的时候，这一层的字不该从圆窗里透出来。 */
-body.in-settings #desk-title, body.in-settings #desk-label { visibility: hidden; }
+body.in-settings #desk-label { visibility: hidden; }
 
 /* 离开这一页（开始游戏）时盖上来的一层纸色。 */
 #desk-veil { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #F1E7D0; opacity: 0; pointer-events: none; transition: opacity 400ms ease; }

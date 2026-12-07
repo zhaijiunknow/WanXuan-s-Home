@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>附带原住户一名 · 游戏界面</title>
+<title>谁的家 · 游戏界面</title>
 
 <!-- 主题变量 + 页面基础 + #stage 布局原语（与主菜单界面共用） -->
 <link rel="stylesheet" href="theme.css">
@@ -13,11 +13,19 @@
      暂停菜单也不在这里：它是 animus/ 那套共用系统。 -->
 <link rel="stylesheet" href="style.css">
 
+<!-- 游戏进行中的界面：对话的那条纸、索引贴、日历、便签选项、回看、记录（翻开的笔记本）。
+     要排在 style.css 后面。 -->
+<link rel="stylesheet" href="paper.css">
+
 <!-- Animus 归档系统（暂停菜单）。和主菜单页共用同一套，
      所以它的样式与脚本都在 animus/ 下，不在本目录。 -->
 <link rel="stylesheet" href="animus/animus.css">
+
+<!-- 设置页（茶杯那一套，和桌面主菜单用的是同一页）。游戏里点「设置」打开：
+     镜头推到客厅矮桌上的那杯茶跟前，这一页铺满全屏、正中留一个圆窗。 -->
+<link rel="stylesheet" href="settings/settings.css">
 </head>
-<body>
+<body class="vn-game">
 
 <!-- 1920x1080 设计基准，由 stage.js 等比缩放铺满窗口 -->
 <div id="stage">
@@ -33,23 +41,81 @@
     <div id="face-safe-line"><em>面部安全区 · 对话框上沿不应越过此线</em></div>
   </div>
 
-  <!-- 3. 幕标题 / 场景标题。数据来自 StoryStep.MarkerTitle，Unity 那边目前是死数据，这里先把它用起来。 -->
+  <!-- 3. 左上角：现在在哪、什么时候。右上角：试住第几天。章名只在换章时出来一下。
+       数据都来自剧本里的场景标题（marker 步：markerTitle / when / day）。 -->
+  <div id="place" class="hidden"></div>
   <div id="chapter-banner"></div>
-
-  <!-- 3b. 第几天。试住期一个月，这里是现在过到第几天（数据来自场景标题上的 day）。 -->
-  <div id="day-badge" class="hidden"></div>
-
-  <!-- 4. 对话层 -->
-  <div id="dialogue-layer">
-    <div id="name-plate" class="hidden"></div>
-    <div id="dialogue-box">
-      <p id="dialogue-text"></p>
-      <span id="advance-indicator" class="hidden">▼</span>
-    </div>
+  <div id="calendar" class="hidden">
+    <div class="head">试住</div>
+    <div class="num" id="calendar-num"></div>
+    <div class="foot">共 30 天</div>
   </div>
 
-  <!-- 5. 选项层 -->
+  <!-- 4. 选项：几张便签，由 app.js 的 showChoices 填。 -->
   <div id="choice-layer"></div>
+
+  <!-- 5. 对话：一条从笔记本上撕下来的纸。上沿贴着索引贴。
+       索引贴写在纸前面，这样它的下半截被纸压着。 -->
+  <div id="dialogue-layer">
+    <div id="tabs">
+      <button type="button" data-action="auto">自动</button>
+      <button type="button" data-action="fast">快进</button>
+      <button type="button" data-action="log">回看</button>
+      <button type="button" data-action="book" class="gap">记录</button>
+      <button type="button" data-action="settings">设置</button>
+      <button type="button" data-action="hide">收起</button>
+    </div>
+    <div id="strip-paper" class="cut"><i></i></div>
+    <div id="name-plate" class="hidden"></div>
+    <p id="dialogue-text"></p>
+    <div id="advance-indicator" class="hidden"><i></i><b></b><u></u></div>
+  </div>
+
+  <!-- 5b. 回看：对话那条纸往上长成的一整页。内容由 app.js 的 renderLog 填。 -->
+  <div id="log" class="hidden">
+    <button type="button" id="log-close" class="tab active" data-do="close">回看</button>
+    <div id="log-paper" class="cut"><i></i></div>
+    <div id="log-scroll"><div id="log-lines"></div></div>
+    <div id="log-empty" class="hidden">这一页还是空的。</div>
+  </div>
+
+  <!-- 5c. 记录：翻开的笔记本（存档读档）。和桌面上那本是同一本：
+       右页是「现在」，左页是「记过的」，一页两条；翻的是卷着角的那一页。内容由 app.js 的 renderBook 填。 -->
+  <div id="book" class="hidden">
+    <div id="book-veil" data-do="close"></div>
+    <div id="book-frame">
+      <div class="book-page left">
+        <div class="heading">记过的</div>
+        <div id="book-entries"></div>
+        <div id="book-empty" class="hidden">还没有记过什么。</div>
+        <div id="book-pageno"></div>
+        <button type="button" class="book-corner newer hidden" data-do="newer" aria-label="翻回来"></button>
+      </div>
+      <div id="book-spine"></div>
+      <div id="book-ribbon"></div>
+      <div class="book-page right">
+        <div class="heading">现在</div>
+        <div id="book-now">
+          <div class="book-photo"><img id="book-now-img" alt=""></div>
+          <div class="cap" id="book-now-cap"></div>
+        </div>
+        <button type="button" id="book-write" data-do="write">记下来<svg width="210" height="14" viewBox="0 0 210 14" fill="none" stroke="#2A211B" stroke-width="5" stroke-linecap="round"><path d="M4 8 C 50 2, 110 13, 206 6"/></svg></button>
+        <div id="book-note">最多记十条。记满了，最早的一条会被擦掉。</div>
+        <button type="button" class="book-corner older hidden" data-do="older" aria-label="更早的记录"></button>
+      </div>
+    </div>
+    <button type="button" id="book-leave" data-do="leave">合上本子，回到桌面</button>
+    <div id="book-ask" class="hidden">
+      <div class="slip">
+        <span id="book-ask-text"></span>
+        <small id="book-ask-sub"></small>
+        <div class="row">
+          <button type="button" class="book-act strong" data-do="yes" id="book-ask-yes"></button>
+          <button type="button" class="book-act" data-do="no">算了</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 6. 结局层 -->
   <div id="ending-layer" class="hidden">
@@ -74,20 +140,13 @@
        （见文件末尾的脚本）。它在主菜单页里也要出现 —— 那是同一个系统，
        复制两份必然出现"主菜单里能关立绘、暂停菜单里关不掉"这类不一致。 -->
 
-  <!-- 7. 操作提示 -->
-  <div id="hint">点击 / 空格 继续</div>
+  <!-- 7. 临时贴出来的一张小条（「自动播放：开」这类），过一会儿自己收掉。 -->
+  <div id="hint"></div>
 
-  <!-- 8. 控制条（VN 常规功能 + 前端评审用的开关）
-       背景 / 参考层 是两个独立开关：
-         背景   —— CSS 假房间。关掉后整页透明，等于接进 Unity 后的真实状态。
-         参考层 —— 角色站位框 + 面部安全线。想拍干净的设计稿就关掉它。
-
-       「主菜单」不是菜单界面，只是一个**回到主菜单场景**的入口 ——
-       按钮在这里，菜单本身在 MainMenu 场景里。 -->
+  <!-- 8. 开发用的几个开关。正式界面里没有：只在地址带 ?hud=1、或者按 D 打开开发 HUD 时出现。
+         主题 / 背景 / 参考层 —— 浏览器里评审界面用的。
+         主菜单 —— 直接回主菜单场景（正式的入口在「记录」页里：合上本子，回到桌面）。 -->
   <div id="controls">
-    <button type="button" data-action="auto">自动</button>
-    <button type="button" data-action="fast">快进</button>
-    <button type="button" data-action="hide">隐藏 UI</button>
     <button type="button" data-action="theme">主题</button>
     <button type="button" data-action="backdrop">背景</button>
     <button type="button" data-action="guides">参考层</button>
@@ -98,8 +157,8 @@
   <!-- 9. 开发 HUD：显示当前步骤 id、进度、桥接状态 -->
   <div id="dev-hud" class="hidden"></div>
 
-  <!-- 10. 隐藏 UI 模式下用来唤回界面的浮标 -->
-  <div id="restore-marker" class="hidden">点击任意处恢复界面</div>
+  <!-- 11. 设置页，骨架由 settings/settings.js 填。平时关着，app.js 的 openSettings() 打开。 -->
+  <div id="settings"></div>
 
 </div>
 
@@ -135,6 +194,13 @@
 <!-- 剧情规则引擎：分支、标签、向量、犹豫、结局判定。不碰 DOM。
      只在 standalone 模式下由 app.js 使用，所以要排在 app.js 前面。 -->
 <script src="fx-text.js"></script>
+
+<!-- 设置页。要排在 fx-text.js 后面（它用 FxText）、app.js 前面（app.js 用 DeskSettings）。
+     DESK_EMBEDS_SETTINGS = 嵌在别的页里用：平时关着，等这一页来开。 -->
+<script src="settings/preview/preview.js"></script>
+<script>window.DESK_EMBEDS_SETTINGS = true;</script>
+<script src="settings/settings.js"></script>
+
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>

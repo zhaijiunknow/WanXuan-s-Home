@@ -1,0 +1,50 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl ledger_cover
+Kd 0.5395 0.2086 0.1070
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_edge
+Kd 0.7682 0.6867 0.5210
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_edge2
+Kd 0.6514 0.5647 0.3916
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_paper
+Kd 0.9216 0.8550 0.7157
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_rule
+Kd 0.4508 0.5647 0.6308
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl ledger_margin
+Kd 0.7682 0.3763 0.3231
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl book_ribbon
+Kd 0.6445 0.0802 0.0497
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

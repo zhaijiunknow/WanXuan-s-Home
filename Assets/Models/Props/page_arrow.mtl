@@ -1,0 +1,8 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl mark_ink
+Kd 0.2542 0.0685 0.0232
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

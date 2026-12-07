@@ -1,0 +1,15 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl coin_bronze
+Kd 0.5776 0.2623 0.0723
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl coin_relief
+Kd 0.8963 0.6445 0.2789
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

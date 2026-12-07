@@ -15,7 +15,8 @@ using UnityEngine.SceneManagement;
 /// 写到 WebUI/settings/preview/：
 ///   desk.jpg        圆窗里的画面：桌面和空茶杯
 ///   bag_0..3.png    茶包（透明底），四页各一种纸签颜色
-///   desk_wide.jpg   主菜单机位下的整张桌面
+///   desk_wide.jpg   主菜单机位下的整张桌面（笔记本合着）
+///   desk_wide_open.jpg / desk_wide_open_saved.jpg   笔记本翻开的样子：没有存档 / 有存档
 ///   preview.js      茶包的行程、茶面的轮廓、桌上各物件在画面里占的范围（都是 0~1 的画面坐标）
 ///
 /// 什么时候要重新导出：动了机位、茶杯或茶包的模型、桌上东西的摆放之后。
@@ -71,9 +72,22 @@ public static class DeskPreviewExporter
             cam.aspect = 1f;
             DeskMenu.AimWindowCamera(cam, cup.position);
 
+            // 和主相机用同一份渲染器，圆窗的替身图里才有描边。
+            var toon = DeskToonStyle.RendererIndex();
+            if (toon >= 0) { UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).SetRenderer(toon); }
+
             // 1. 圆窗里的底图：没有茶包，也没有茶汤（茶汤由网页按数值上色）。
             SetActive(toggled, bag.gameObject, false);
             SetActive(toggled, tea.gameObject, false);
+
+            // 物件上方的字在设置页里是不显示的，圆窗的底图里也不能有。拍完圆窗再打开，给整张桌面那几张用。
+            var labels = new List<GameObject>();
+            foreach (Transform child in root)
+            {
+                var label = child.Find("Label");
+                if (label != null) { labels.Add(label.gameObject); }
+            }
+            foreach (var label in labels) { SetActive(toggled, label, false); }
             File.WriteAllBytes(OutputFolder + "/desk.jpg", Render(cam, WindowPixels, WindowPixels, false).EncodeToJPG(88));
 
             // 2. 茶面的轮廓。
@@ -94,8 +108,43 @@ public static class DeskPreviewExporter
             var bagTo = Point(cam, DeskMenu.BagPosition(cup.position, 1f));
 
             // 3. 主菜单机位下的整张桌面，和桌上各物件占的范围。
+            foreach (var label in labels) { SetActive(toggled, label, true); }
             var wide = Render(mainCamera, 1280, 720, false);
             File.WriteAllBytes(OutputFolder + "/desk_wide.jpg", wide.EncodeToJPG(85));
+
+            // 笔记本翻开的两张：封面和内页都翻过去，显示翻开后的内容。拍完转回来。
+            var book = root.Find("ledger");
+            var open = book != null ? book.Find("OpenContent") : null;
+
+            if (open != null)
+            {
+                var flips = new List<Transform>();
+                foreach (Transform child in book)
+                {
+                    if (child.name.StartsWith("Flip")) { flips.Add(child); }
+                }
+
+                foreach (var flip in flips) { flip.localRotation = Quaternion.Euler(0f, 0f, 180f); }
+                SetActive(toggled, open.gameObject, true);
+
+                var saved = open.Find("Saved");
+                var empty = open.Find("Empty");
+
+                for (var hasSave = 0; hasSave < 2; hasSave++)
+                {
+                    if (saved != null) { SetActive(toggled, saved.gameObject, hasSave == 1); }
+                    if (empty != null) { SetActive(toggled, empty.gameObject, hasSave == 0); }
+
+                    File.WriteAllBytes(
+                        OutputFolder + (hasSave == 1 ? "/desk_wide_open_saved.jpg" : "/desk_wide_open.jpg"),
+                        Render(mainCamera, 1280, 720, false).EncodeToJPG(85));
+                }
+
+                foreach (var flip in flips) { flip.localRotation = Quaternion.identity; }
+
+                // 合回去再量下面各物件占的范围：翻开时左页上的小图会把笔记本的范围撑到书脊左边去。
+                SetActive(toggled, open.gameObject, false);
+            }
 
             var spots = new List<string>();
             var savedAspect = mainCamera.aspect;

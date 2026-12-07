@@ -30,7 +30,7 @@ public class WebSceneFlow : MonoBehaviour
     [SerializeField] private string mainRoomSceneName = "MainRoom";
 
     [Header("主菜单文案（下发到网页，网页里不写死）")]
-    [SerializeField] private string storyTitle = "附带原住户一名";
+    [SerializeField] private string storyTitle = "谁的家";
     [SerializeField] private string storySubtitle = "";
 
     private WebUiBridge subscribedBridge;

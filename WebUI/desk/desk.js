@@ -1,12 +1,14 @@
 /* ============================================================
    desk.js —— 桌面主菜单
    ------------------------------------------------------------
-   桌上的东西就是菜单项：
+   桌上的东西就是菜单项。每件是干什么的写在它上方，标题写在笔记本封面上（都是 Unity 里的 3D 文字）：
      铅笔         拿起来 / 放下
-     账簿右页     拿着笔点它 = 从头开始          （空白页）
-     账簿左页     拿着笔点它 = 接着上次的存档    （记过的那一页；没有存档时点了没用）
+     笔记本       平时合着。拿着笔把光标移到它上面，它一页一页翻开（翻页是 DeskMenu.cs 做的）：
+                    右页   点它 = 从第一天开始
+                    左页   点它 = 接着上次的存档（没有存档时点了没用）
      茶杯         打开设置
      橡皮         离开游戏，要连点两次
+   这一页只管右下角那张便签：光看物件上的字不够的时候，把提示写在上面贴出来。
 
    谁做什么：
      Unity（DeskMenu.cs）   看光标指着哪件东西、点了哪件，发给这一页；照这一页说的把东西抬起来、
@@ -25,6 +27,7 @@
 
    在浏览器里直接打开（没有 Unity）：桌面是一张导出的图，物件的位置是几块看不见的热区，
    指上去、点下去的效果和上面一样；「开始」会打开游戏页。
+   笔记本翻开在这里只是换一张图（没有一页页翻的动画，那个只在 Unity 里）。
    ============================================================ */
 
 (function () {
@@ -43,19 +46,21 @@
   var hover = '';             // 光标指着什么
   var hasSave = false;
   var quitArmed = false;      // 橡皮已经点过一次了
+  var afterChange = null;     // 浏览器预览用：状态变了之后要跟着换桌面的替身图
 
-  /* ---------- 那一行说明 ---------- */
+  /* ---------- 便签上的提示 ---------- */
 
+  /** 物件上方已经写了它是干什么的，这里只补那些字说不清的情况。没什么可补的就不显示。 */
   function describe() {
     switch (hover) {
-      case 'cup': return '茶杯 —— 设置';
-      case 'pencil': return held ? '把笔放下' : '铅笔 —— 拿起来';
-      case 'eraser': return quitArmed ? '{红|再点一次，离开}' : '橡皮 —— 离开';
-      case 'ledgerRight': return held ? '空白页 —— 从第一天开始' : '账簿 —— 先拿起笔';
-      case 'ledgerLeft':
-        if (!held) { return '账簿 —— 先拿起笔'; }
-        return hasSave ? '记过的一页 —— 接着上次' : '{灰|这一页还没有记录}';
-      default: return held ? '在账簿上落笔。右边是空白页。' : '';
+      case 'eraser': return quitArmed ? '{红|再点一次，离开}' : '';
+      case 'ledgerRight': return held ? '' : '先拿起笔';
+      case 'ledgerLeft': return held ? '{灰|还没有记录。游戏里点「存档」会记在这一页}' : '先拿起笔';
+      case 'pageOlder': return '更早的记录';
+      case 'pageNewer': return '翻回来';
+      case 'save0': case 'save1': return '接着这里读';
+      case 'cup': case 'pencil': return '';
+      default: return held ? '把笔移到笔记本上。点空白处放下。' : '';
     }
   }
 
@@ -63,6 +68,7 @@
     var text = mode === 'desk' ? describe() : '';
     if (text) { FxText.set(label, text); }       // 没字的时候留着上一句，让它跟着淡出去
     label.classList.toggle('show', !!text);
+    if (afterChange) { afterChange(); }
   }
 
   function sendMode() {
@@ -94,8 +100,9 @@
     } else if (item === 'ledgerRight' && held) {
       leave('menu.start');
       return;
-    } else if (item === 'ledgerLeft' && held && hasSave) {
-      leave('menu.continue');
+    } else if ((item === 'save0' || item === 'save1') && held) {
+      /* 读哪个存档由 DeskMenu.cs 在发这条消息之前交给 StorySaveStore 了，这里和新游戏一样只管换场景。 */
+      leave('menu.start');
       return;
     }
 
@@ -155,8 +162,20 @@
     var preview = window.SETTINGS_PREVIEW;
     var spots = document.getElementById('desk-spots');
 
-    document.getElementById('desk-standin').src = '../settings/preview/desk_wide.jpg';
+    var standin = document.getElementById('desk-standin');
+    var bookOpen = false;
+    var leaveTimer = null;
+
     hasSave = /[?&]save=1/.test(window.location.search);       // ?save=1 假装有存档
+
+    /* 拿着笔、光标在笔记本上：换成翻开的那张图。和 DeskMenu.cs 的 UpdateBook 是同一个条件。 */
+    var showBook = function () {
+      bookOpen = mode === 'leaving' ? bookOpen : (mode === 'desk' && held === 'pencil' && hover.indexOf('ledger') === 0);
+      standin.src = '../settings/preview/' + (bookOpen ? 'desk_wide_open.jpg' : 'desk_wide.jpg');      // 浏览器里没有存档可看
+    };
+
+    afterChange = showBook;
+    showBook();
 
     Object.keys((preview && preview.desk) || {}).forEach(function (item) {
       var rect = preview.desk[item];
@@ -167,9 +186,22 @@
       spot.style.width = (rect[2] * 100) + '%';
       spot.style.height = (rect[3] * 100) + '%';
 
-      spot.addEventListener('mouseenter', function () { setHover(item); });
-      spot.addEventListener('mouseleave', function () { setHover(''); });
-      spot.addEventListener('click', function () { click(item); });
+      spot.addEventListener('mouseenter', function () {
+        window.clearTimeout(leaveTimer);
+        if (item === 'ledgerLeft' && !bookOpen) { return; }      // 书合着的时候没有左页
+        setHover(item);
+      });
+
+      /* 离开时稍等一下再算数：从右页移到左页的那一瞬间光标不在任何一页上，
+         立刻算"离开"的话书会合上，左页也就再也移不上去了。 */
+      spot.addEventListener('mouseleave', function () {
+        window.clearTimeout(leaveTimer);
+        leaveTimer = window.setTimeout(function () { setHover(''); }, 80);
+      });
+      spot.addEventListener('click', function () {
+        if (item.indexOf('ledger') === 0 && held && !bookOpen) { return; }
+        click(item);
+      });
       spots.appendChild(spot);
     });
   }

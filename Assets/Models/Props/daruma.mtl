@@ -1,0 +1,36 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl daruma_red
+Kd 0.6939 0.0561 0.0284
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl daruma_face
+Kd 0.9216 0.8148 0.6240
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl daruma_eye
+Kd 1.0000 1.0000 1.0000
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl daruma_ink
+Kd 0.0232 0.0152 0.0110
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl daruma_gold
+Kd 0.8388 0.5271 0.0802
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

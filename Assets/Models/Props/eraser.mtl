@@ -1,21 +1,21 @@
 # 由 Tools/props/build-props.mjs 生成，不要手改。
 
 newmtl eraser_rubber
-Kd 0.9569 0.9451 0.9176
+Kd 0.9387 0.9216 0.8714
 Ka 0 0 0
 Ks 0 0 0
 d 1
 illum 1
 
 newmtl eraser_sleeve
-Kd 0.2471 0.4353 0.6588
+Kd 0.2122 0.4342 0.7157
 Ka 0 0 0
 Ks 0 0 0
 d 1
 illum 1
 
 newmtl eraser_band
-Kd 0.9451 0.8235 0.4784
+Kd 0.9216 0.7454 0.2705
 Ka 0 0 0
 Ks 0 0 0
 d 1

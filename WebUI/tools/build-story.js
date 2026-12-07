@@ -51,7 +51,7 @@ var OUT = path.join(ROOT, 'WebUI', 'story.js');
 var OUT_SAMPLE = path.join(ROOT, 'WebUI', 'story.sample.js');
 
 var STORY_ID = 'resident_included';
-var STORY_TITLE = '附带原住户一名';
+var STORY_TITLE = '谁的家';
 
 var RULES = {
   /* 一次犹豫：确认用时超过它，或切换次数不少于 hesitateSwitches，或沉默超时 */
@@ -232,6 +232,18 @@ function compile(text) {
     collecting = null;
 
     if (!step.choices.length) { fail(lineNo, step.nodeId + ' 没有选项'); }
+
+    /* 一个节点里的选项要么全是话、要么全是行动（剧本附录第一节）。
+       话 = 整条在一对引号里；行动 = 整条没有引号。界面按 step.say 决定这一组便签怎么排。 */
+    var kinds = {};
+    step.choices.forEach(function (choice) {
+      var kind = /^“[^“”]+”$/.test(choice.label) ? 'say' : /[“”]/.test(choice.label) ? 'mixed' : 'do';
+      if (kind === 'mixed') { fail(lineNo, step.nodeId + ' 的选项 ' + choice.key + ' 里行动和话混在一起了：' + choice.label); }
+      kinds[kind] = true;
+    });
+    if (kinds.say && kinds.do) { fail(lineNo, step.nodeId + ' 的选项有的是话、有的是行动，要统一成一种'); }
+    step.say = !!kinds.say && !kinds.do;
+
     for (var i = 0; i < step.choices.length; i++) {
       var c = step.choices[i];
       if (!c.vector) { fail(lineNo, step.nodeId + ' 的选项 ' + c.key + ' 缺【向量】'); }
@@ -458,6 +470,12 @@ function compile(text) {
       if (line.indexOf('【场景】') === 0) {
         background = timeOfDay(line, background);
         if (sceneMarker) { sceneMarker.background = background; }
+
+        /* 「【场景】阳台 / 深夜 / 雨」里地点后面的那几样（深夜 · 雨），界面左上角的场景条要用。
+           一场里只记第一条【场景】的。 */
+        if (sceneMarker && !sceneMarker.when) {
+          sceneMarker.when = line.replace('【场景】', '').split('/').slice(1).map(function (part) { return part.trim(); }).filter(Boolean).join(' · ');
+        }
       }
 
       if ((m = line.match(/^【立绘】\S+\s*\[(.+?)\]$/))) {

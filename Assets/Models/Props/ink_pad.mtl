@@ -1,0 +1,15 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl inkpad_case
+Kd 0.0685 0.0513 0.0423
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl inkpad_red
+Kd 0.6308 0.0513 0.0284
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

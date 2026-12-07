@@ -65,8 +65,16 @@ public class GameManager : MonoBehaviour
     /// 注意这里**没有**主菜单逻辑：主菜单是另一个场景（MainMenu），
     /// 由 WebSceneFlow 负责载入本场景，本类不需要知道菜单存在过。
     /// </summary>
+    /// <summary>
+    /// 新剧本由网页来走（见 WebStoryDriver.cs）。开着的时候这里不播旧的 StoryAsset ——
+    /// 否则 C# 和网页会各走各的剧情。关掉可以回到旧的"C# 驱动"那条路（播的是旧剧本资产）。
+    /// </summary>
+    [SerializeField] private bool webDrivesStory = true;
+
     public void StartStory()
     {
+        if (webDrivesStory) { return; }
+
         if (storyManager == null)
         {
             return;

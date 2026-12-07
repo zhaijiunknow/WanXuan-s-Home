@@ -1,0 +1,15 @@
+# 由 Tools/props/build-props.mjs 生成，不要手改。
+
+newmtl hanko_red
+Kd 0.6240 0.0467 0.0284
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl hanko_wood
+Kd 0.8228 0.6445 0.3813
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1

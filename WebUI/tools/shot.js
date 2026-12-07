@@ -3,7 +3,7 @@
    几乎不往前走，截到的是动画刚开始的样子（设置页的液面会停在杯底）。
    Chrome 不在默认路径时设环境变量 CHROME_PATH。
    用法：node WebUI/tools/shot.js <url> <out.png> <等待毫秒> [动作1,动作2,...@每个动作后的等待毫秒]
-   动作是按键名（ArrowLeft、e、Enter…）或鼠标拖动 drag:x1:y1:x2:y2。
+   动作是按键名（ArrowLeft、e、Enter…）、鼠标移动 move:x:y、或鼠标拖动 drag:x1:y1:x2:y2（起点终点相同就是点一下）。
    最后会打印 window.__probe()（页面里有这个函数的话），用来在截图之外看一眼页面的状态。 */
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -36,6 +36,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   if (keySpec) {
     const [keys, gap] = keySpec.split('@');
     for (const key of keys.split(',')) {
+      /* move:x:y —— 只把鼠标移过去，不按。 */
+      if (key.startsWith('move:')) {
+        const [x, y] = key.slice(5).split(':').map(Number);
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+        await sleep(+(gap || 120));
+        continue;
+      }
+
       /* drag:x1:y1:x2:y2 —— 按下、分十步拖过去、松开。坐标是页面像素（窗口是 1920x1080）。 */
       if (key.startsWith('drag:')) {
         const [x1, y1, x2, y2] = key.slice(5).split(':').map(Number);

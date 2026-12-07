@@ -1,5 +1,5 @@
 /* ============================================================
-   附带原住户一名 · VN 前端逻辑
+   谁的家 · VN 前端逻辑
    ------------------------------------------------------------
    核心设计：两种运行模式，同一份视图代码。
 
@@ -63,9 +63,22 @@
   var FALLBACK_RULES = { dwellCapMs: 30000, stayMinMs: 350, tailStillAt: 0.7 };
   var CHOICE_TICK_MS = 100;
 
-  /* 选项旁边那一小段尾尖（线稿）。常量，不含任何外部输入。 */
-  var TAIL_SVG = '<svg viewBox="0 0 60 200" aria-hidden="true">' +
-    '<path d="M30 0 C 30 62, 6 92, 13 132 C 18 160, 42 168, 45 148"/></svg>';
+  /* 几段手画的线稿。都是常量，不含任何外部输入。
+       TAIL_SVG        她的尾巴尖（沉默计时唯一的外露，贴在日历旁边的小纸片上）
+       UNDER_SVG       光标指着的便签，最后一行下面那道线
+       RING_SVG        选定的便签，字母上那个红圈
+       CRUMBS_SVG      没选的便签被擦掉后留下的橡皮屑
+       NAME_UNDERLINE  YUI 名字底下那一道 */
+  var TAIL_SVG = '<svg viewBox="0 0 64 126" aria-hidden="true"><path d="M40 120 C 54 90, 8 76, 22 46 C 30 30, 52 26, 46 10"/></svg>';
+  var UNDER_SVG = '<svg class="choice-under" viewBox="0 0 520 14" preserveAspectRatio="none" fill="none" stroke="#3a2d27" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 8 C 90 2, 150 13, 250 7 S 430 3, 516 8"/></svg>';
+  var RING_SVG = '<svg class="choice-ring" width="88" height="84" viewBox="0 0 88 84" fill="none" stroke="#CF3D2F" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M50 8 C 20 4, 6 26, 8 46 C 10 70, 36 80, 58 74 C 80 68, 86 44, 76 24 C 70 12, 56 6, 40 10"/></svg>';
+  var CRUMBS_SVG = '<svg class="choice-crumbs" width="120" height="30" viewBox="0 0 120 30" fill="#c9bfae" stroke="#55382B" stroke-width="1.5" aria-hidden="true"><ellipse cx="14" cy="18" rx="9" ry="4" transform="rotate(-20 14 18)"/><ellipse cx="46" cy="22" rx="12" ry="4" transform="rotate(12 46 22)"/><ellipse cx="78" cy="14" rx="7" ry="3"/><ellipse cx="104" cy="22" rx="10" ry="4" transform="rotate(-8 104 22)"/></svg>';
+  var NAME_UNDERLINE = '<svg width="84" height="12" viewBox="0 0 150 12" preserveAspectRatio="none" fill="none" stroke="#2A211B" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M4 7 C 30 2, 44 11, 74 6 S 122 3, 146 7"/></svg>';
+
+  /* 回看最多留这么多条，再多就把最早的丢掉。 */
+  var LOG_MAX = 400;
+  /* 记录页一页放几条存档。和桌面上那本笔记本一致。 */
+  var SLOTS_PER_PAGE = 2;
 
   var THEMES = ['room', 'cocoa', 'cream'];
   var THEME_LABELS = {
@@ -86,7 +99,7 @@
 
      三种状态三句话，见 setHint()。
      ============================================================ */
-  var HINT_DIALOGUE = '点击 / 空格 继续';
+  var HINT_DIALOGUE = '';      // 正式界面上没有常驻的操作提示了（写完一句，纸条右下角那支铅笔会动）；#hint 现在只当临时的小条用
 
   /* ============================================================
      交接那层光（主菜单 → 游戏的无缝切换，后半段）
@@ -218,6 +231,8 @@
     pendingChapter: '',
     bannerTimer: null,
 
+    webDriven: false,    // 在 Unity 里、但剧情由本页自己走（见 beginFromHost）
+    expression: 'neutral',
     fullText: '',
     fx: null,            // 这一句的文字特效打字机（FxText.typer）；fullText 是去掉标记后的纯文字
     typedLength: 0,
@@ -261,7 +276,26 @@
       fullscreen: false
     },
 
-    background: 'day'
+    background: 'day',
+
+    /* 现在在哪（左上角的场景条）：场景名、时段。记录页的「现在」也用它。 */
+    place: { title: '', when: '' },
+
+    /* 盖在游戏上的那一页：'' 没有、'log' 回看、'book' 记录（翻开的笔记本）。
+       开着的时候剧情停着：不推进、选项的计时暂停、自动播放先关掉（关上再恢复）。 */
+    overlay: '',
+    autoPausedByOverlay: false,
+    inSettings: false,
+
+    /* 回看：走过的台词、换场、做过的选择，按先后。读档和重新开始时清空。 */
+    log: [],
+
+    /* 记录页。slots 是 C# 给的存档清单（新的在前）；now 是翻开本子之前截的那张画面的地址；
+       pending 是确认便签上点「是」之后要做的事。 */
+    book: { slots: [], max: 10, page: 0, now: '', wait: null, pending: null },
+
+    /* 选完之后便签的收场动画要播一小会儿，这是那个定时器。 */
+    choiceTimer: null
   };
 
   /* ============================================================
@@ -280,6 +314,17 @@
     state.mode = VNBridge.hasHost() ? 'bridge' : 'standalone';
 
     applyTheme(state.theme);
+
+    /* 对话的那条纸和回看那一页，上沿是撕出来的。 */
+    tearEdge(document.querySelector('#strip-paper i'), 7);
+    tearEdge(document.querySelector('#log-paper i'), 11);
+
+    /* 评审用：?save=1 在浏览器里假装有几条存档（没有 Unity 时记录页是空的）。 */
+    if (queryParam('save') && !VNBridge.hasHost()) {
+      ['N2-4', 'N2-2', 'N1-3', 'N1-1', 'N0-2'].forEach(function (id, index) {
+        state.book.slots.push({ id: 'demo' + index, stepId: id, title: '', time: '12-0' + (7 - index) + ' 21:4' + index, image: 'settings/preview/desk_wide.jpg' });
+      });
+    }
 
     // 初值同步到控制条与元素可见性。
     // 两处都要做：控制条按钮的激活状态，以及元素本身的 hidden 类
@@ -355,7 +400,7 @@
           prepareStory(story);
           startStory();
         });
-      }, 3000);
+      }, 8000);   // 给 C# 留够时间：它收到 ready 后会回 story.start（见 beginFromHost），引擎启动慢时 3 秒不够
     }
   }
 
@@ -378,8 +423,38 @@
     dom.hint = document.getElementById('hint');
     dom.controls = document.getElementById('controls');
     dom.hud = document.getElementById('dev-hud');
-    dom.restoreMarker = document.getElementById('restore-marker');
     dom.handoffVeil = document.getElementById('handoff-veil');
+
+    dom.place = document.getElementById('place');
+    dom.calendar = document.getElementById('calendar');
+    dom.calendarNum = document.getElementById('calendar-num');
+    dom.tabs = document.getElementById('tabs');
+    dom.log = document.getElementById('log');
+    dom.logScroll = document.getElementById('log-scroll');
+    dom.logLines = document.getElementById('log-lines');
+    dom.logEmpty = document.getElementById('log-empty');
+    dom.book = document.getElementById('book');
+    dom.bookEntries = document.getElementById('book-entries');
+    dom.bookEmpty = document.getElementById('book-empty');
+    dom.bookPageNo = document.getElementById('book-pageno');
+    dom.bookNowImg = document.getElementById('book-now-img');
+    dom.bookNowCap = document.getElementById('book-now-cap');
+    dom.bookWrite = document.getElementById('book-write');
+    dom.bookAsk = document.getElementById('book-ask');
+    dom.bookAskText = document.getElementById('book-ask-text');
+    dom.bookAskSub = document.getElementById('book-ask-sub');
+    dom.bookAskYes = document.getElementById('book-ask-yes');
+  }
+
+  /** 给一张纸做出撕出来的上沿：一串不齐的小齿（clip-path）。seed 定了，每次打开都是同一道边。 */
+  function tearEdge(element, seed) {
+    if (!element) { return; }
+
+    var random = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var points = ['0 9px'];
+    for (var x = 0; x <= 1620; x += 18) { points.push(x + 'px ' + (4 + random() * 9).toFixed(1) + 'px'); }
+    points.push('1620px 100%', '0 100%');
+    element.style.clipPath = 'polygon(' + points.join(',') + ')';
   }
 
   /* ============================================================
@@ -509,13 +584,21 @@
 
     if (state.engine) { state.engine.reset(); }
     state.pendingChapter = '';
+    state.log = [];
 
     var first = story.steps[0].id;
     var wanted = queryParam('goto');
     var target = (wanted && lookup(wanted)) ? wanted : first;
 
     setDay(target === first ? 0 : dayAt(target));
+    placeBefore(target);
     goTo(target);
+  }
+
+  /** 从一场的中间开始（?goto=、读档）时，goTo 不会路过这一场的标题，场景条要自己补上。 */
+  function placeBefore(target) {
+    var scene = lastBefore(target, function (step) { return step.type === 'marker' && !step.chapter && step; });
+    if (scene && scene.id !== target) { setPlace(scene.markerTitle, scene.when); }
   }
 
   function lookup(id) {
@@ -535,6 +618,8 @@
     //           —— 与 Unity 侧 StoryManager.ExecuteStep 对 Marker 的处理一致
     //   控制步  cond / jump / dispatch / judge，下一步去哪由引擎决定
     while (step && guard++ < 500) {
+      if (step.expression) { state.expression = step.expression; }      // 【立绘】标注：她现在是什么表情 / 在不在场
+
       if (step.type === 'marker') {
         showMarker(step);
         applyBackground(step.background);
@@ -562,9 +647,12 @@
       return;
     }
 
+    if (step.expression) { state.expression = step.expression; }
+
     state.currentId = id;
     state.currentStep = step;
     execute(step);
+    reportStep(id);
   }
 
   function execute(step) {
@@ -596,15 +684,18 @@
     document.body.classList.remove('ui-hidden');
     state.hidden = false;
     setControlActive('hide', false);
-    dom.restoreMarker.classList.add('hidden');
 
+    /* 谁在说，写在页边线左边；字的样子跟着说话的人走（见 speakerClass）。
+       旁白没有名字，正文是铅笔写的；「我」也是铅笔。 */
     var speaker = step.speaker || '';
-    if (speaker) {
-      dom.namePlate.textContent = speaker;
-      dom.namePlate.classList.remove('hidden');
-    } else {
-      dom.namePlate.classList.add('hidden');
-    }
+    var voice = speakerClass(speaker);
+    dom.namePlate.className = speaker ? voice + lengthClass(speaker) : 'hidden';
+    dom.namePlate.textContent = speaker;
+    if (speaker) { dom.namePlate.insertAdjacentHTML('beforeend', NAME_UNDERLINE); }
+    dom.dialogueLayer.classList.toggle('me', voice === 'me');
+    dom.dialogueLayer.classList.toggle('tell', voice === 'tell');
+
+    logPush({ kind: 'line', who: speaker, text: step.content || '' });
 
     /* 提示语回到"对话"这一档 —— 上一句可能是选项或结局页留下的。 */
     setHint(HINT_DIALOGUE);
@@ -616,6 +707,19 @@
 
     startTyping(step.content || '');
     updateHud();
+  }
+
+  /** 说话的人归哪一类：yui（墨色、粗、底下一道线）、me（铅笔）、tell（旁白，没有名字）、other（其他人，墨色）。 */
+  function speakerClass(speaker) {
+    if (!speaker) { return 'tell'; }
+    if (speaker === 'YUI' || speaker === '？？？') { return 'yui'; }      // 1-4 之前她还没报名字
+    if (speaker === '我') { return 'me'; }
+    return 'other';
+  }
+
+  /** 名字长了字要小一点，才放得进页边那一栏。 */
+  function lengthClass(speaker) {
+    return speaker.length >= 5 ? ' len5' : speaker.length === 4 ? ' len4' : '';
   }
 
   function startTyping(text) {
@@ -721,7 +825,7 @@
   var track = null;
 
   function choicePaused() {
-    return document.hidden || (window.Animus && Animus.isOpen());
+    return document.hidden || state.inSettings || !!state.overlay || (window.Animus && Animus.isOpen());
   }
 
   function startTracking(step, tail) {
@@ -803,50 +907,131 @@
 
     track.hover = key;
     track.segment = 0;
+
+    /* 用键盘在选项之间移动时，便签也要有"指着"的样子（鼠标靠 :hover，这里补一个类）。 */
+    var slips = dom.choiceLayer.querySelectorAll('.choice-button');
+    for (var i = 0; i < slips.length; i++) {
+      slips[i].classList.toggle('hover', !!key && slips[i].getAttribute('data-choice-key') === key);
+    }
     track.trace.push({ t: Math.round(track.active), e: key ? 'enter' : 'leave', k: key || '' });
+  }
+
+  /**
+   * 把一条选项拆成一行一行。
+   *   · 引号里的是话（say），其余是行动（do）。剧本保证一个节点里只有一种（附录第一节），这里两种都认。
+   *   · 一句一行；一句太长（超过 max 个字）就在逗号处断开。不会在词中间断。
+   *   · 相邻两句都很短（加起来不超过 11 个字）就并成一行：「不睡了。坐在玄关等。」
+   */
+  function choiceLines(text, maxDo, maxSay) {
+    var out = [];
+    var last = 0;
+    var match;
+    var quote = /“([^”]*)”/g;
+
+    function add(kind, piece, max) {
+      var mine = [];
+
+      (piece.match(/[^。？！]+[。？！]*/g) || []).forEach(function (sentence) {
+        if (sentence.length <= max) { mine.push(sentence); return; }
+
+        var line = '';
+        (sentence.match(/[^，：；]+[，：；]*/g) || []).forEach(function (clause) {
+          if (line && (line + clause).length > max) { mine.push(line); line = ''; }
+          line += clause;
+        });
+        if (line) { mine.push(line); }
+      });
+
+      for (var i = 0; i < mine.length; i++) {
+        var whole = /[。？！]$/.test(mine[i]);
+        if (i + 1 < mine.length && whole && (mine[i] + mine[i + 1]).length <= 11) { mine[i + 1] = mine[i] + mine[i + 1]; continue; }
+        out.push({ kind: kind, text: mine[i] });
+      }
+    }
+
+    while ((match = quote.exec(text))) {
+      if (match.index > last) { add('do', text.slice(last, match.index), maxDo); }
+      add('say', match[1], maxSay);
+      last = quote.lastIndex;
+    }
+    if (last < text.length) { add('do', text.slice(last), maxDo); }
+    return out;
+  }
+
+  /** 便签上的字。字号按这一条的长短分三档：短的字大、便签小。 */
+  function buildChoiceWords(label) {
+    var words = document.createElement('div');
+    var length = label.replace(/[“”]/g, '').length;
+    var size = length <= 6 ? 's' : length <= 15 ? 'm' : 'l';
+    words.className = 'choice-words ' + size;
+
+    /* 带文字特效标记的选项不拆行（标记会被拆坏），整条交给 FxText。 */
+    if (label.indexOf('{') >= 0 && window.FxText) {
+      var whole = document.createElement('div');
+      whole.className = 'do';
+      FxText.set(whole, label);
+      words.appendChild(whole);
+      return words;
+    }
+
+    var lines = choiceLines(label, size === 'l' ? 16 : 13, size === 'l' ? 11 : 9);
+
+    lines.forEach(function (line, at) {
+      var row = document.createElement('div');
+      row.className = line.kind;
+
+      if (line.kind === 'say') {
+        /* 一段话占了几行：「 只在第一行前面，」 只在最后一行后面。 */
+        var opens = at === 0 || lines[at - 1].kind !== 'say';
+        var closes = at === lines.length - 1 || lines[at + 1].kind !== 'say';
+        if (opens) { row.insertAdjacentHTML('beforeend', '<i>「</i>'); }
+        row.appendChild(document.createTextNode(line.text));
+        if (closes) { row.insertAdjacentHTML('beforeend', '<i>」</i>'); }
+      } else {
+        row.textContent = line.text;
+      }
+
+      words.appendChild(row);
+    });
+
+    return words;
   }
 
   function showChoices(step) {
     stopTyping();
     state.typing = false;
     cancelAuto();
-    dom.dialogueLayer.classList.add('hidden');
+    window.clearTimeout(state.choiceTimer);
+    state.choiceTimer = null;
+    dom.dialogueLayer.classList.add('hidden');      // 纸条缩下去，只露上沿和索引贴
     hideEnding();
     applyBackground(step.background);
 
     var choices = step.choices || [];
     dom.choiceLayer.innerHTML = '';
-    dom.choiceLayer.classList.add('show');
-
-    /* 提示语换成"选择"这一档，而且**把实际能按的键写出来** ——
-       按钮右边显示的就是 A/B/C…，两边共用 choiceKeyLabel()，
-       不会出现"提示里说按 A、按钮上写 B"。 */
-    var keys = [];
-    for (var k = 0; k < choices.length; k++) {
-      keys.push(choiceKeyLabel(k));
-    }
-    setHint(keys.length ? '点击选择 · 或按 ' + keys.join(' / ') : '点击选择');
+    dom.choiceLayer.className = 'show' + (choices.length > 3 ? ' four' : '');
 
     for (var i = 0; i < choices.length; i++) {
       (function (index) {
         var choice = choices[index];
         /* 新格式的选项自己带 key；旧格式和 C# 发来的没有，按序号补一个。
-           它和按钮右边那个小字是同一个东西。 */
+           它和便签左上角圈里那个字母是同一个东西。 */
         var choiceKey = choice.key || choiceKeyLabel(index);
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'choice-button';
         button.setAttribute('data-choice-key', choiceKey);
-        button.style.animationDelay = (index * 70) + 'ms';
-
-        var label = document.createElement('span');
-        if (window.FxText) { FxText.set(label, choice.label || ''); } else { label.textContent = choice.label || ''; }
-        button.appendChild(label);
+        button.style.animationDelay = (index * 80) + 'ms';
 
         var key = document.createElement('span');
         key.className = 'choice-key';
         key.textContent = choiceKeyLabel(index);
         button.appendChild(key);
+
+        var words = buildChoiceWords(choice.label || '');
+        words.insertAdjacentHTML('beforeend', UNDER_SVG);      // 那道线和字一样宽，所以放在字的那一块里
+        button.appendChild(words);
+        if (words.firstChild.className === 'say') { button.classList.add('says'); }      // 话的前面挂着「，要给它让出位置
 
         button.addEventListener('click', function (event) {
           event.stopPropagation();
@@ -863,7 +1048,7 @@
       })(i);
     }
 
-    /* 尾尖只在这个节点有沉默计时的时候出现 —— 没有计时就没有东西可提示。 */
+    /* 尾巴尖只在这个节点有沉默计时的时候出现 —— 没有计时就没有东西可提示。 */
     var tail = null;
     if (step.silence && step.silence.ms) {
       tail = document.createElement('div');
@@ -907,13 +1092,21 @@
     }
     var choice = index >= 0 ? choices[index] : null;
 
-    dom.choiceLayer.classList.remove('show');
-    dom.choiceLayer.innerHTML = '';
-    dom.dialogueLayer.classList.remove('hidden');
+    /* 便签的收场：选了的那张被红笔圈起来，其余的被橡皮擦掉；一直没选，就全被擦掉。 */
+    dom.choiceLayer.classList.add('done');
+    var slips = dom.choiceLayer.querySelectorAll('.choice-button');
+    for (var s = 0; s < slips.length; s++) {
+      var mine = !timedOut && slips[s].getAttribute('data-choice-key') === key;
+      slips[s].classList.remove('hover');
+      slips[s].classList.add(mine ? 'picked' : 'gone');
+      slips[s].insertAdjacentHTML('beforeend', mine ? RING_SVG : CRUMBS_SVG);
+    }
 
-    /* 选项收掉之后提示要回"继续" —— 不然在下一句到达之前（桥接模式下要等 C#
-       回话）右下角还写着"或按 A / B"。 */
-    setHint(HINT_DIALOGUE);
+    logPush({
+      kind: 'pick',
+      key: timedOut ? '' : key,
+      options: choices.map(function (option, at) { return { key: option.key || choiceKeyLabel(at), label: option.label || '' }; })
+    });
 
     /* index / next / label 是旧协议的三个字段，照旧发；后面的是这一版加的。
        沉默超时时 index 是 -1，C# 那边要按 timedOut 处理。 */
@@ -930,21 +1123,34 @@
       trace: input.trace
     });
 
-    if (state.mode !== 'standalone') { return; }
+    /* 让人看清这一下再往下走（快进时不等）。 */
+    window.clearTimeout(state.choiceTimer);
+    state.choiceTimer = window.setTimeout(function () {
+      state.choiceTimer = null;
+      clearChoices();
 
-    if (state.engine && step.nodeId) {
-      goTo(state.engine.resolveChoice(step, input).next);
-    } else if (choice) {
-      goTo(choice.next);
-    }
+      if (state.mode !== 'standalone') { return; }
+
+      if (state.engine && step.nodeId) {
+        goTo(state.engine.resolveChoice(step, input).next);
+      } else if (choice) {
+        goTo(choice.next);
+      }
+    }, state.fast ? 140 : 640);
+  }
+
+  /** 把便签收掉，纸条升回来。 */
+  function clearChoices() {
+    dom.choiceLayer.className = '';
+    dom.choiceLayer.innerHTML = '';
+    dom.dialogueLayer.classList.remove('hidden');
   }
 
   function hideChoices() {
     stopTracking();
-    dom.choiceLayer.classList.remove('show');
-    dom.choiceLayer.innerHTML = '';
-    dom.dialogueLayer.classList.remove('hidden');
-    setHint(HINT_DIALOGUE);
+    window.clearTimeout(state.choiceTimer);
+    state.choiceTimer = null;
+    clearChoices();
   }
 
   /* ============================================================
@@ -960,6 +1166,7 @@
     dom.endingTitle.textContent = step.endingTitle || 'End';
     if (window.FxText) { FxText.set(dom.endingMessage, step.endingMessage || ''); } else { dom.endingMessage.textContent = step.endingMessage || ''; }
     dom.endingLayer.classList.remove('hidden');
+    document.body.classList.add('at-ending');      // 纸条缩下去、场景条和日历让开，画面上只留结局卡
 
     /* 卡片顶上那根柱子：三道刻痕一直在，第四道只有《空房子》才刻下去。 */
     if (dom.endingOrnament) {
@@ -976,6 +1183,7 @@
 
   function hideEnding() {
     dom.endingLayer.classList.add('hidden');
+    document.body.classList.remove('at-ending');
     setHint(HINT_DIALOGUE);
   }
 
@@ -998,42 +1206,54 @@
       setDay(step.day);
     }
 
-    /* 章标题后面紧跟着就是场景标题。分两次显示的话前一个会被后一个立刻盖掉，
-       所以章标题先记着，等场景标题来了一起出。 */
+    /* 章标题：正中出来一下。紧跟着的场景标题进左上角的场景条。 */
     if (step.chapter) {
       state.pendingChapter = step.markerTitle || '';
       return;
     }
 
-    showChapterBanner(step.markerTitle, state.pendingChapter);
-    state.pendingChapter = '';
+    if (state.pendingChapter) {
+      showChapterBanner(state.pendingChapter);
+      state.pendingChapter = '';
+    }
+
+    setPlace(step.markerTitle, step.when);
+  }
+
+  /** 场景标题自带编号（"1-1　被打开的箱子"），那是给开发者看的坐标，玩家不需要。全角空格也一起去掉。 */
+  function sceneName(title) {
+    return (title || '').replace(/^\d+[A-Z]?-\d+[\s\u3000]+/, '');
   }
 
   /**
-   * 屏幕上方那行标题。chapter 可省略；给了就在上面多一行小字。
-   * bridge 模式下 C# 只发一个 title，走的也是这里。
+   * 左上角的场景条：现在在哪、什么时候。换场时先收回去再出来。
+   * bridge 模式下 C# 只发一个 title（marker.show），走的也是这里。
    */
-  function showChapterBanner(title, chapter) {
+  function setPlace(title, when) {
+    var name = sceneName(title);
+    if (!name) { return; }
+
+    state.place = { title: name, when: when || '' };
+    logPush({ kind: 'day', day: state.day, title: name, when: when || '' });
+
+    dom.place.classList.add('hidden');
+    window.clearTimeout(state.placeTimer);
+    state.placeTimer = window.setTimeout(function () {
+      dom.place.textContent = name;
+      if (when) {
+        var small = document.createElement('small');
+        small.textContent = when;
+        dom.place.appendChild(small);
+      }
+      dom.place.classList.remove('hidden');
+    }, 260);
+  }
+
+  /** 章名（"第二章：规矩"）：画面正中出来一下，过一会儿自己收掉。 */
+  function showChapterBanner(title) {
     if (!title) { return; }
 
-    /* 场景标题自带编号（"1-1　被打开的箱子"），那是给开发者看的坐标，
-       玩家不需要。全角空格也一起去掉。 */
-    var text = title.replace(/^\d+[A-Z]?-\d+[\s\u3000]+/, '');
-
-    dom.chapterBanner.textContent = '';
-
-    if (chapter) {
-      var small = document.createElement('span');
-      small.className = 'banner-chapter';
-      small.textContent = chapter;
-      dom.chapterBanner.appendChild(small);
-    }
-
-    var main = document.createElement('span');
-    main.className = 'banner-scene';
-    main.textContent = text;
-    dom.chapterBanner.appendChild(main);
-
+    dom.chapterBanner.textContent = title;
     dom.chapterBanner.classList.add('show');
 
     window.clearTimeout(state.bannerTimer);
@@ -1042,14 +1262,19 @@
     }, 2600);
   }
 
-  /** 右上角的"第 N 天"。0 = 不显示（尾声那几场，或者数据里没有天数）。 */
+  /** 右上角的日历：试住第几天。0 = 不显示（尾声那几场，或者数据里没有天数）。换了一天，那一页撕掉重来。 */
   function setDay(day) {
+    var changed = (day || 0) !== state.day;
     state.day = day || 0;
 
-    if (!dom.dayBadge) { return; }
+    dom.calendarNum.textContent = state.day || '';
+    dom.calendar.classList.toggle('hidden', !state.day);
 
-    dom.dayBadge.textContent = state.day ? '第 ' + state.day + ' 天' : '';
-    dom.dayBadge.classList.toggle('hidden', !state.day);
+    if (changed && state.day) {
+      dom.calendar.classList.remove('turn');
+      void dom.calendar.offsetWidth;      // 让动画能重播
+      dom.calendar.classList.add('turn');
+    }
   }
 
   function applyBackground(background) {
@@ -1069,6 +1294,8 @@
      ============================================================ */
 
   function advance() {
+    if (state.overlay || state.inSettings) { return; }
+
     // 打字中点击 → 先补全文字（VN 惯例）
     if (state.typing) {
       completeTyping();
@@ -1121,7 +1348,6 @@
   function toggleHidden() {
     state.hidden = !state.hidden;
     document.body.classList.toggle('ui-hidden', state.hidden);
-    dom.restoreMarker.classList.toggle('hidden', !state.hidden);
     setControlActive('hide', state.hidden);
     send(state.hidden ? 'ui.hide' : 'ui.show', {});
   }
@@ -1162,41 +1388,425 @@
   function toggleHud() {
     state.hud = !state.hud;
     dom.hud.classList.toggle('hidden', !state.hud);
+    document.body.classList.toggle('dev', state.hud);      // 开发用的那几个开关跟着 HUD 一起出现
     setControlActive('hud', state.hud);
     updateHud();
   }
 
+  /** 索引贴和开发开关上"开着"的样子。同一个动作可能两处都有按钮，所以整页找。 */
   function setControlActive(action, active) {
-    var button = dom.controls.querySelector('[data-action="' + action + '"]');
-    if (button) { button.classList.toggle('active', !!active); }
+    var buttons = document.querySelectorAll('button[data-action="' + action + '"]');
+    for (var i = 0; i < buttons.length; i++) { buttons[i].classList.toggle('active', !!active); }
   }
 
   /**
-   * 设右下角那行提示 —— **唯一入口**。
-   *
-   * 为什么要一个函数：它有三个来源（对话 / 选项 / 结局）、还有一个借用它的
-   * toast，写死字符串的话就会出现"这里改对了、那里又冲回去"。
-   * 存进 state.hint 之后，toast 结束能回到**当前这一档**的那句。
+   * 以前这是右下角那行常驻的操作提示。正式界面里没有它了，这里只把"现在是哪一档"记下来（开发 HUD 还看）。
+   * 留着这个函数，是因为对话 / 选项 / 结局三处都在调它。
    */
   function setHint(text) {
     state.hint = text;
-
-    if (dom.hint) {
-      dom.hint.textContent = text;
-    }
   }
 
+  /** 临时贴出来的一张小条（「自动播放：开」这类），两秒多之后自己收掉。 */
   function showToast(message) {
-    /* toast 借用右下角同一行（那里本来就没别的东西），2.2 秒后退回
-       **当前状态该有的那句** —— 不能写死回"点击 / 空格 继续"：
-       在选项页上那样回，提示就又变成一句按不出来的话了。 */
     dom.hint.textContent = message;
-    dom.hint.classList.remove('hidden');
+    dom.hint.classList.add('show');
 
     window.clearTimeout(state.toastTimer);
     state.toastTimer = window.setTimeout(function () {
-      dom.hint.textContent = state.hint;
+      dom.hint.classList.remove('show');
     }, 2200);
+  }
+
+  /** 点了索引贴或开发开关上的某一个。 */
+  function runAction(action) {
+    switch (action) {
+      case 'auto':     toggleAuto(); break;
+      case 'fast':     toggleFast(); break;
+      case 'hide':     closeOverlay(); toggleHidden(); break;
+      case 'log':      if (state.overlay === 'log') { closeOverlay(); } else { openLog(); } break;
+      case 'book':     if (state.overlay === 'book') { closeOverlay(); } else { openBook(); } break;
+      case 'settings': openSettings(); break;
+      case 'theme':    toggleTheme(); break;
+      case 'backdrop': toggleBackdrop(); break;
+      case 'guides':   toggleGuides(); break;
+      case 'hud':      toggleHud(); break;
+      case 'menu':     leaveToMenu(); break;      // 开发用：直接回主菜单场景。正式的入口在记录页里
+    }
+  }
+
+  /* ============================================================
+     盖在游戏上的两页：回看、记录
+     ------------------------------------------------------------
+     同一时间只开一页（state.overlay）。开着的时候剧情停着：
+     advance() 不走、选项的计时暂停（choicePaused）、自动播放先关掉，关上再恢复。
+     ============================================================ */
+
+  function pauseForOverlay() {
+    state.autoPausedByOverlay = state.auto;
+    if (state.auto) {
+      state.auto = false;
+      cancelAuto();
+      setControlActive('auto', false);
+    }
+  }
+
+  function closeOverlay() {
+    if (!state.overlay) { return; }
+
+    state.overlay = '';
+    document.body.classList.remove('paging');
+    window.clearTimeout(state.book.wait);
+    state.book.pending = null;
+
+    dom.log.classList.add('hidden');
+    dom.book.classList.add('hidden');
+    dom.bookAsk.classList.add('hidden');
+    dom.dialogueLayer.classList.remove('low');
+    setControlActive('log', false);
+    setControlActive('book', false);
+
+    /* 是这一页把自动播放停掉的，才恢复 —— 玩家自己关掉的不动。 */
+    if (state.autoPausedByOverlay && !state.auto) {
+      state.auto = true;
+      setControlActive('auto', true);
+      if (!state.typing) { scheduleAuto(); }
+    }
+    state.autoPausedByOverlay = false;
+  }
+
+  /** 回看或记录开着时的键盘。 */
+  function overlayKey(event) {
+    if (event.key === 'Escape') {
+      if (!dom.bookAsk.classList.contains('hidden')) { answerAsk(false); } else { closeOverlay(); }
+      event.preventDefault();
+      return;
+    }
+
+    if (state.overlay === 'log') {
+      var page = dom.logScroll.clientHeight - 124;
+      var by = { ArrowUp: -124, ArrowDown: 124, PageUp: -page, PageDown: page }[event.key];
+      if (by) { dom.logScroll.scrollTop += by; event.preventDefault(); }
+      if (event.key === 'l' || event.key === 'L') { closeOverlay(); }
+      return;
+    }
+
+    if (state.overlay === 'book' && dom.bookAsk.classList.contains('hidden')) {
+      if (event.key === 'ArrowLeft') { turnBook(1); event.preventDefault(); }
+      if (event.key === 'ArrowRight') { turnBook(-1); event.preventDefault(); }
+    }
+  }
+
+  /* ---------------- 回看 ---------------- */
+
+  /** 往回看里记一条。kind：line 一句话 / day 换场 / pick 一次选择。 */
+  function logPush(entry) {
+    /* 读档后落在一句话上，会把同一句再记一次；紧挨着的两条一模一样就不重复记。 */
+    var last = state.log[state.log.length - 1];
+    if (last && entry.kind === 'line' && last.kind === 'line' && last.who === entry.who && last.text === entry.text) { return; }
+
+    state.log.push(entry);
+    if (state.log.length > LOG_MAX) { state.log.shift(); }
+    if (state.overlay === 'log') { renderLog(); }
+  }
+
+  function openLog() {
+    if (state.overlay === 'log' || state.inSettings) { return; }
+
+    closeOverlay();
+    pauseForOverlay();
+    state.overlay = 'log';
+
+    renderLog();
+    document.body.classList.add('paging');
+    dom.log.classList.remove('hidden');
+    setControlActive('log', true);
+  }
+
+  function logRow(kind, who, whoClass) {
+    var row = document.createElement('div');
+    row.className = 'log-row ' + kind;
+
+    if (who) {
+      var name = document.createElement('div');
+      name.className = 'who' + (whoClass || '');
+      name.textContent = who;
+      row.appendChild(name);
+    }
+
+    var say = document.createElement('div');
+    say.className = 'say';
+    row.appendChild(say);
+    dom.logLines.appendChild(row);
+    return say;
+  }
+
+  function renderLog() {
+    dom.logLines.innerHTML = '';
+    dom.logEmpty.classList.toggle('hidden', state.log.length > 0);
+
+    state.log.forEach(function (entry) {
+      if (entry.kind === 'line') {
+        var say = logRow(speakerClass(entry.who), entry.who, entry.who ? lengthClass(entry.who) : '');
+        if (window.FxText) { FxText.set(say, entry.text); } else { say.textContent = entry.text; }
+        return;
+      }
+
+      if (entry.kind === 'day') {
+        var scene = logRow('day', '', '');
+        scene.textContent = entry.title + (entry.when ? '\u3000' + entry.when : '');
+        if (entry.day) {
+          var chip = document.createElement('div');
+          chip.className = 'chip';
+          chip.textContent = '第 ' + entry.day + ' 天';
+          scene.parentNode.insertBefore(chip, scene);
+        }
+        return;
+      }
+
+      /* 一次选择：选了的那条被红笔圈着，没选的是擦掉以后剩下的印子。一直没选，就都是印子。 */
+      entry.options.forEach(function (option) {
+        var picked = option.key === entry.key;
+        var words = logRow(picked ? 'pick' : 'ghost', option.key, '');
+        words.textContent = option.label.replace(/“/g, '「').replace(/”/g, '」').replace(/\{[^|{}]*\|/g, '').replace(/\}/g, '');
+        if (picked) {
+          words.parentNode.insertAdjacentHTML('afterbegin', RING_SVG.replace('class="choice-ring" width="88" height="84"', 'class="ring" width="62" height="58"').replace('stroke-width="6"', 'stroke-width="7"'));
+        }
+      });
+    });
+
+    dom.logScroll.scrollTop = dom.logScroll.scrollHeight;
+  }
+
+  /* ---------------- 记录：翻开的笔记本 ---------------- */
+
+  function openBook() {
+    if (state.overlay === 'book' || state.inSettings) { return; }
+
+    /* 从回看直接点过来的：回看那一页要先收干净再截图，不然照片上是半张回看页。 */
+    var settle = state.overlay === 'log' ? 380 : 0;
+
+    closeOverlay();
+    pauseForOverlay();
+    state.overlay = 'book';
+    state.book.page = 0;
+    state.book.now = '';
+
+    /* 先请 C# 把现在的画面截下来（本子一翻开就盖住画面了），截好了再翻开。
+       它一直不回（没有剧情在跑、桥接断了），0.7 秒后也照样翻开，只是「现在」那张照片是空的。 */
+    if (VNBridge.hasHost() && state.webDriven) {
+      state.book.wait = window.setTimeout(function () {
+        send('save.peek', {});
+        send('save.list', {});
+        state.book.wait = window.setTimeout(function () { showBook(''); }, 700);
+      }, settle);
+    } else {
+      showBook('');
+    }
+  }
+
+  function showBook(image) {
+    if (state.overlay !== 'book') { return; }
+
+    window.clearTimeout(state.book.wait);
+    if (image) { state.book.now = image; }
+
+    document.body.classList.add('paging');
+    dom.book.classList.remove('hidden');
+    dom.dialogueLayer.classList.add('low');
+    setControlActive('book', true);
+    renderBook();
+  }
+
+  function bookPages() {
+    return Math.max(1, Math.ceil(state.book.slots.length / SLOTS_PER_PAGE));
+  }
+
+  /** step = 1 往前翻更早的，-1 翻回来。 */
+  function turnBook(step) {
+    var next = state.book.page + step;
+    if (next < 0 || next >= bookPages()) { return; }
+    state.book.page = next;
+    renderBook();
+  }
+
+  function renderBook() {
+    if (state.overlay !== 'book') { return; }
+
+    var slots = state.book.slots;
+    var pages = bookPages();
+    state.book.page = Math.max(0, Math.min(pages - 1, state.book.page));
+
+    dom.bookEntries.innerHTML = '';
+
+    for (var i = 0; i < SLOTS_PER_PAGE; i++) {
+      var index = state.book.page * SLOTS_PER_PAGE + i;
+      var slot = slots[index];
+      if (!slot) { continue; }
+
+      var entry = document.createElement('div');
+      entry.className = 'book-entry ' + (i === 0 ? 'one' : 'two');
+      entry.setAttribute('data-id', slot.id);
+
+      var photo = document.createElement('div');
+      photo.className = 'book-photo';
+      if (slot.image) {
+        var picture = document.createElement('img');
+        picture.alt = '';
+        picture.src = slot.image;
+        photo.appendChild(picture);
+      } else {
+        photo.insertAdjacentHTML('beforeend', '<div class="blank"></div>');
+      }
+      entry.appendChild(photo);
+
+      /* 标注：第几条、哪一场、第几天、什么时候记的。存档里没有场景名的（评审用的假存档），按步骤现找。 */
+      var title = slot.title || lastBefore(slot.stepId, function (step) { return step.type === 'marker' && !step.chapter && step.markerTitle; });
+      var day = lookup(slot.stepId) ? dayAt(slot.stepId) : 0;
+
+      var note = document.createElement('div');
+      note.className = 'note';
+      var number = document.createElement('b');
+      number.textContent = String(index + 1);
+      note.appendChild(number);
+      note.appendChild(document.createTextNode(sceneName(title) || slot.stepId || ''));
+      [day ? '第 ' + day + ' 天' : '', slot.time || ''].forEach(function (text) {
+        if (!text) { return; }
+        var small = document.createElement('small');
+        small.textContent = text;
+        note.appendChild(small);
+      });
+      entry.appendChild(note);
+
+      entry.insertAdjacentHTML('beforeend',
+        '<div class="acts"><button type="button" class="book-act strong" data-do="load">回到这里</button>' +
+        '<button type="button" class="book-act" data-do="erase">擦掉</button></div>');
+
+      dom.bookEntries.appendChild(entry);
+    }
+
+    dom.bookEmpty.classList.toggle('hidden', slots.length > 0);
+    dom.bookPageNo.textContent = slots.length ? (state.book.page + 1) + ' / ' + pages : '';
+    dom.book.querySelector('.book-corner.older').classList.toggle('hidden', state.book.page >= pages - 1);
+    dom.book.querySelector('.book-corner.newer').classList.toggle('hidden', state.book.page <= 0);
+
+    /* 右页：现在。 */
+    if (state.book.now) { dom.bookNowImg.src = state.book.now; }
+    dom.bookNowImg.style.visibility = state.book.now ? 'visible' : 'hidden';
+
+    dom.bookNowCap.textContent = '';
+    var where = document.createElement('b');
+    where.textContent = state.place.title || '';
+    dom.bookNowCap.appendChild(where);
+    var whenText = [state.day ? '第 ' + state.day + ' 天' : '', state.place.when].filter(Boolean).join('\u3000');
+    if (whenText) {
+      var when = document.createElement('span');
+      when.className = 'pencil';
+      when.textContent = whenText;
+      dom.bookNowCap.appendChild(when);
+    }
+
+    /* 结局卡上、或者还没有剧情在跑的时候，没有东西可记。 */
+    dom.bookWrite.disabled = !state.currentId || !dom.endingLayer.classList.contains('hidden');
+  }
+
+  /** 压在本子上的那张确认便签。yes 是点了左边那个之后要做的事。 */
+  function askInBook(text, sub, yesLabel, yes) {
+    dom.bookAskText.textContent = text;
+    dom.bookAskSub.textContent = sub;
+    dom.bookAskYes.textContent = yesLabel;
+    state.book.pending = yes;
+    dom.bookAsk.classList.remove('hidden');
+  }
+
+  function answerAsk(agreed) {
+    var pending = state.book.pending;
+    state.book.pending = null;
+    dom.bookAsk.classList.add('hidden');
+    if (agreed && pending) { pending(); }
+  }
+
+  function slotById(id) {
+    for (var i = 0; i < state.book.slots.length; i++) {
+      if (state.book.slots[i].id === id) { return state.book.slots[i]; }
+    }
+    return null;
+  }
+
+  /** 记录页上点了什么（data-do）。 */
+  function bookAction(action, target) {
+    var entry = target.closest('.book-entry');
+    var slot = entry ? slotById(entry.getAttribute('data-id')) : null;
+    var hosted = VNBridge.hasHost() && state.webDriven;
+
+    switch (action) {
+      case 'close': closeOverlay(); break;
+      case 'older': turnBook(1); break;
+      case 'newer': turnBook(-1); break;
+      case 'yes':   answerAsk(true); break;
+      case 'no':    answerAsk(false); break;
+
+      case 'write':
+        if (hosted) {
+          send('save.request', {});      // 结果由 C# 回 save.done，清单回 save.slots
+        } else {
+          /* 浏览器里没有 Unity：只在这一页的内存里记一条，没有照片，刷新就没了。 */
+          state.book.slots.unshift({ id: 'local' + Date.now(), stepId: state.currentId, title: state.place.title, time: '', image: '' });
+          state.book.slots.length = Math.min(state.book.slots.length, state.book.max);
+          state.book.page = 0;
+          renderBook();
+          showToast('记下来了。');
+        }
+        break;
+
+      case 'load':
+        if (!slot) { break; }
+        askInBook('回到「' + (sceneName(slot.title) || '这里') + '」？', '现在这里没记下来的话，回去就没有了。', '回去', function () {
+          if (hosted) { send('save.load', { id: slot.id }); } else { loadLocal(slot); }
+        });
+        break;
+
+      case 'erase':
+        if (!slot) { break; }
+        askInBook('擦掉这一条？', '擦掉就找不回来了。', '擦掉', function () {
+          if (hosted) {
+            send('save.delete', { id: slot.id });
+          } else {
+            state.book.slots.splice(state.book.slots.indexOf(slot), 1);
+            renderBook();
+          }
+        });
+        break;
+
+      case 'leave':
+        askInBook('合上本子，回到桌面？', '现在这里没记下来的话，回去就没有了。', '回桌面', function () {
+          closeOverlay();
+          leaveToMenu();
+        });
+        break;
+    }
+  }
+
+  /** 浏览器里（没有 Unity）读一条存档：直接跳到那一步。引擎状态没存，按新的算。 */
+  function loadLocal(slot) {
+    if (!lookup(slot.stepId)) { return; }
+
+    resetForLoad();
+    if (state.engine) { state.engine.reset(); }
+    state.expression = lastBefore(slot.stepId, function (step) { return step.expression; }) || 'neutral';
+    setDay(dayAt(slot.stepId));
+    goTo(slot.stepId);
+  }
+
+  /** 要从另一处接着走了（读档、C# 说从头来）：正开着的都收掉，回看从头记。 */
+  function resetForLoad() {
+    closeOverlay();
+    hideChoices();
+    hideEnding();
+    stopTyping();
+    state.typing = false;
+    state.pendingChapter = '';
+    state.log = [];
   }
 
   /* ============================================================
@@ -1315,19 +1925,109 @@
     VNBridge.send(type, payload);
   }
 
+  /* ============================================================
+     设置（茶杯那一页，settings/settings.js）
+     ------------------------------------------------------------
+     和桌面主菜单用的是同一页。打开时告诉 Unity（desk.mode）：MainRoom 里的 DeskMenu
+     把镜头推到客厅矮桌上的茶杯跟前、让立绘让开；关上（应用或取消）再退回来。
+     开着的时候剧情停着：不推进、选项的计时暂停、自动和快进先关掉。
+     ============================================================ */
+  function openSettings() {
+    if (!window.DeskSettings || state.inSettings) { return; }
+
+    closeOverlay();
+
+    state.inSettings = true;
+    if (state.auto) { toggleAuto(); }
+    if (state.fast) { toggleFast(); }
+
+    document.body.classList.add('in-settings');
+    send('desk.mode', { mode: 'settings', held: '' });
+    DeskSettings.open();
+  }
+
+  if (window.DeskSettings) {
+    DeskSettings.onClose = function () {
+      send('desk.mode', { mode: 'desk', held: '' });
+      document.body.classList.remove('in-settings');
+
+      /* 晚一拍再算"关上了"：关它的那一下回车 / Esc 还在往下传，
+         马上放开的话，这一页会把同一下按键当成"翻下一句"或"打开暂停菜单"。 */
+      window.setTimeout(function () { state.inSettings = false; }, 120);
+    };
+  }
+
   /**
    * 收到 C# 的消息。由 VNBridge.subscribe 调用，签名 (type, payload, message)。
    *
    * "收到之后本页该怎么表现"（比如切成 bridge 模式）留在这里而不是 bridge.js ——
    * bridge.js 只负责"有没有收到"，怎么反应是页面自己的事。
    */
+  /**
+   * C# 说"从这里开始，你来走"（WebStoryDriver.cs 发的 story.start）。
+   * 新剧本的分支、向量、犹豫判定都在本页的引擎里，所以在 Unity 里也是本页自己遍历剧本，
+   * 和浏览器里一样；C# 只负责立绘和存档，靠本页每走一步报一次 story.at。
+   */
+  function beginFromHost(payload) {
+    state.webDriven = true;
+    state.mode = 'standalone';
+    updateHud();
+
+    /* 这也是读档的入口：记录页点「回到这里」，C# 回的同样是 story.start。 */
+    resetForLoad();
+
+    loadStory().then(function (story) {
+      if (!story || !story.steps || !story.steps.length) { showToast('没有可用的剧本数据'); return; }
+
+      prepareStory(story);
+      if (state.engine) { state.engine.reset(); }
+
+      var target = (payload && payload.stepId && lookup(payload.stepId)) ? payload.stepId : story.steps[0].id;
+
+      if (state.engine && payload && payload.engine) {
+        try { state.engine.load(JSON.parse(payload.engine)); } catch (error) { console.warn('[VN] 存档里的引擎状态读不出来，按新的开始：', error); }
+      }
+
+      state.pendingChapter = '';
+      state.expression = lastBefore(target, function (step) { return step.expression; }) || 'neutral';
+      setDay(target === story.steps[0].id ? 0 : dayAt(target));
+
+      placeBefore(target);
+      goTo(target);
+    });
+  }
+
+  /** 从某一步往回找，返回第一个 pick(step) 有值的结果。 */
+  function lastBefore(id, pick) {
+    var steps = state.story ? state.story.steps : [];
+    for (var i = state.indexById[id]; i >= 0 && i < steps.length; i--) {
+      var found = pick(steps[i]);
+      if (found) { return found; }
+    }
+    return '';
+  }
+
+  /** 告诉 C# 现在读到哪了：它据此换立绘的表情，存档时也用这一条。 */
+  function reportStep(id) {
+    if (!state.webDriven) { return; }
+
+    send('story.at', {
+      stepId: id,
+      title: lastBefore(id, function (step) { return step.type === 'marker' && step.markerTitle; }),
+      expression: state.expression || 'neutral',
+      engine: state.engine ? JSON.stringify(state.engine.state) : ''
+    });
+  }
+
   function handleBridgeMessage(type, payload) {
+    if (type === 'story.start') { beginFromHost(payload); return; }
+
     // 一旦 C# 主动开口，就切到 bridge 模式。
     // 模式判断不该靠"页面上有没有某个宿主全局对象"来猜 ——
     // 不同插件注入的全局名各不相同（UWB 是 uwb，Vuplex 是 vuplex…），
     // 猜错了会让 JS 和 C# 同时遍历剧情，两边各走各的、互相打架。
     // 正确的判据是"谁在驱动剧情"，而 C# 发来第一条消息就说明答案是它。
-    if (state.mode !== 'bridge') {
+    if (state.mode !== 'bridge' && !state.webDriven) {
       state.mode = 'bridge';
       console.log('[VN] 收到 C# 消息，切换到 bridge 模式（剧情改由 C# 驱动，JS 退化为哑视图）');
       updateHud();
@@ -1344,7 +2044,7 @@
         break;
 
       case 'marker.show':
-        showChapterBanner(payload.title || '');
+        setPlace(payload.title || '', '');
         break;
 
       case 'dialogue.show': {
@@ -1412,6 +2112,26 @@
         if (window.AnimusMemory) {
           AnimusMemory.setProgress(payload);
         }
+        break;
+
+      /* 记录页（翻开的笔记本）和 C# 的往来，见 SaveSlotChannel.cs。 */
+      case 'save.peeked':      // 现在的画面截好了，可以翻开本子了
+        showBook(payload && payload.image);
+        break;
+
+      case 'save.slots':       // 存档清单（新的在前）
+        state.book.slots = (payload && payload.slots) || [];
+        state.book.max = (payload && payload.max) || 10;
+        renderBook();
+        break;
+
+      case 'save.done':        // 记下来了 / 现在没有剧情在跑，记不了
+        if (payload && payload.ok) { state.book.page = 0; }
+        showToast(payload && payload.ok ? '记下来了。' : '现在记不了。');
+        break;
+
+      /* 喝茶的动画播完了：settings.js 自己收着，这一页不用管。 */
+      case 'settings.drank':
         break;
 
       default:
@@ -1676,7 +2396,15 @@
 
     // 点击舞台推进；但点控件/选项/结局按钮时不算
     dom.stage.addEventListener('click', function (event) {
-      if (event.target.closest('#controls, #choice-layer, #ending-layer, #hud, #dev-hud')) { return; }
+      if (state.inSettings) { return; }
+
+      /* 回看 / 记录开着：点它们外面 = 关上（记录页外面那层自己会关，这里管回看）。 */
+      if (state.overlay) {
+        if (!event.target.closest('#log, #book, #tabs')) { closeOverlay(); }
+        return;
+      }
+
+      if (event.target.closest('#controls, #tabs, #choice-layer, #ending-layer, #hud, #dev-hud, #settings, #log, #book')) { return; }
       if (state.hidden) { toggleHidden(); return; }
       advance();
     });
@@ -1686,27 +2414,35 @@
       restart();
     });
 
-    dom.controls.addEventListener('click', function (event) {
+    /* 索引贴（#tabs）和开发用的开关（#controls）是同一套按钮，动作写在 data-action 上。 */
+    function onActionClick(event) {
       var button = event.target.closest('button[data-action]');
       if (!button) { return; }
       event.stopPropagation();
+      runAction(button.getAttribute('data-action'));
+    }
 
-      switch (button.getAttribute('data-action')) {
-        case 'auto':     toggleAuto(); break;
-        case 'fast':     toggleFast(); break;
-        case 'hide':     toggleHidden(); break;
-        case 'theme':    toggleTheme(); break;
-        case 'backdrop': toggleBackdrop(); break;
-        case 'guides':   toggleGuides(); break;
-        case 'hud':      toggleHud(); break;
-        case 'menu':
-          // 回主菜单场景。**不是本页切界面** —— 主菜单是另一个场景
-          // （MainMenu），由 C# 的 WebSceneFlow 负责换场景。
-          // 本页只发一个意图，不做任何界面切换；过场交给 leaveToMenu()。
-          leaveToMenu();
-          break;
-      }
+    dom.tabs.addEventListener('click', onActionClick);
+    dom.controls.addEventListener('click', onActionClick);
+
+    /* 回看页顶上那张索引贴、记录页上的每一样东西，动作写在 data-do 上。 */
+    dom.log.addEventListener('click', function (event) {
+      if (event.target.closest('[data-do="close"]')) { event.stopPropagation(); closeOverlay(); }
     });
+
+    dom.book.addEventListener('click', function (event) {
+      var target = event.target.closest('[data-do]');
+      event.stopPropagation();
+      if (target) { bookAction(target.getAttribute('data-do'), target); }
+    });
+
+    /* 滚轮往上 = 回看。 */
+    dom.stage.addEventListener('wheel', function (event) {
+      if (event.deltaY < 0 && !state.overlay && !state.inSettings && !state.hidden &&
+          !dom.choiceLayer.classList.contains('show') && dom.endingLayer.classList.contains('hidden')) {
+        openLog();
+      }
+    }, { passive: true });
 
     document.addEventListener('keydown', function (event) {
       /* 暂停菜单开着的时候，本页**一律不处理键盘**。
@@ -1716,6 +2452,12 @@
       if (window.Animus && Animus.isOpen()) {
         return;
       }
+
+      /* 设置页开着也一样：键盘归它。 */
+      if (state.inSettings) { return; }
+
+      /* 回看、记录开着：键盘归那一页。 */
+      if (state.overlay) { overlayKey(event); return; }
 
       /* 选项键位：字母（屏幕上写的就是 A/B/C…）和数字都认 —— 见
          choiceIndexFromKey。**只在选项层开着的时候拦**：
@@ -1777,10 +2519,9 @@
              不标记"已处理"的话，这里刚把菜单打开，它那边立刻又关掉。 */
           if (!dom.endingLayer.classList.contains('hidden')) {
             hideEnding();
-          } else if (Animus.isOpen()) {
-            Animus.close();
           } else {
-            openPause();
+            /* 以前这里打开的是旧的暂停菜单（animus/）。现在是记录页：存、读、回桌面都在那本笔记本里。 */
+            openBook();
           }
           event.preventDefault();
           break;
@@ -1789,6 +2530,7 @@
         case 'd': case 'D': toggleHud(); break;
         case 'a': case 'A': toggleAuto(); break;
         case 'f': case 'F': toggleFast(); break;
+        case 'l': case 'L': openLog(); break;
         case 'b': case 'B': toggleBackdrop(); break;
         case 'g': case 'G': toggleGuides(); break;
 
