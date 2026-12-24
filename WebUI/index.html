@@ -61,6 +61,7 @@
       <button type="button" data-action="auto">自动</button>
       <button type="button" data-action="fast">快进</button>
       <button type="button" data-action="log">回看</button>
+      <button type="button" data-action="paper">日报</button>
       <button type="button" data-action="book" class="gap">记录</button>
       <button type="button" data-action="settings">设置</button>
       <button type="button" data-action="hide">收起</button>
@@ -77,6 +78,22 @@
     <div id="log-paper" class="cut"><i></i></div>
     <div id="log-scroll"><div id="log-lines"></div></div>
     <div id="log-empty" class="hidden">这一页还是空的。</div>
+  </div>
+
+  <!-- 5b2. 日报：小区印的一张报纸，悠怡每次回家带一份。看不看随玩家：有新的一期时「日报」索引贴上多一个红点。
+       内容来自剧本里的【日报】（story.papers），由 app.js 的 renderPaper 填。 -->
+  <div id="paper" class="hidden">
+    <button type="button" id="paper-close" class="tab active" data-do="close">日报</button>
+    <div id="paper-sheet" class="cut"><i></i></div>
+    <div id="paper-body">
+      <div id="paper-head"><b>小区日报</b><span id="paper-day"></span></div>
+      <div id="paper-items"></div>
+      <div id="paper-turn">
+        <button type="button" id="paper-older" data-do="older">上一期</button>
+        <span id="paper-no"></span>
+        <button type="button" id="paper-newer" data-do="newer">下一期</button>
+      </div>
+    </div>
   </div>
 
   <!-- 5c. 记录：翻开的笔记本（存档读档）。和桌面上那本是同一本：

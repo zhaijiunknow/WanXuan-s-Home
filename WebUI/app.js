@@ -290,6 +290,10 @@
     /* 回看：走过的台词、换场、做过的选择，按先后。读档和重新开始时清空。 */
     log: [],
 
+    /* 日报（overlay 的第三种，'paper'）。got 是已经送到的最新一期在 story.papers 里的序号（-1 = 还没送来过），
+       at 是纸页上正翻到哪一期。 */
+    paper: { got: -1, at: 0 },
+
     /* 记录页。slots 是 C# 给的存档清单（新的在前）；now 是翻开本子之前截的那张画面的地址；
        pending 是确认便签上点「是」之后要做的事。 */
     book: { slots: [], max: 10, page: 0, now: '', wait: null, pending: null },
@@ -433,6 +437,13 @@
     dom.logScroll = document.getElementById('log-scroll');
     dom.logLines = document.getElementById('log-lines');
     dom.logEmpty = document.getElementById('log-empty');
+    dom.paper = document.getElementById('paper');
+    dom.paperBody = document.getElementById('paper-body');
+    dom.paperDay = document.getElementById('paper-day');
+    dom.paperItems = document.getElementById('paper-items');
+    dom.paperNo = document.getElementById('paper-no');
+    dom.paperOlder = document.getElementById('paper-older');
+    dom.paperNewer = document.getElementById('paper-newer');
     dom.book = document.getElementById('book');
     dom.bookEntries = document.getElementById('book-entries');
     dom.bookEmpty = document.getElementById('book-empty');
@@ -484,7 +495,10 @@
 
   /** 从 story.js 读剧本。Unity 导出的内容是 window.VN_STORY = {...} */
   function loadStoryFromScript() {
-    return loadScript('story.js').then(function () {
+    /* ?story=draft：预览还没写完的草稿（node WebUI/tools/build-story.js --draft 生成的 story.draft.js）。 */
+    var source = queryParam('story') === 'draft' ? 'story.draft.js' : 'story.js';
+
+    return loadScript(source).then(function () {
       var story = window.VN_STORY;
       if (story && story.steps && story.steps.length) {
         console.log('[VN] 已载入 story.js，共 ' + story.steps.length + ' 步');
@@ -591,6 +605,7 @@
     var target = (wanted && lookup(wanted)) ? wanted : first;
 
     setDay(target === first ? 0 : dayAt(target));
+    resetPaper(target);
     placeBefore(target);
     goTo(target);
   }
@@ -696,6 +711,7 @@
     dom.dialogueLayer.classList.toggle('tell', voice === 'tell');
 
     logPush({ kind: 'line', who: speaker, text: step.content || '' });
+    if (typeof step.paper === 'number') { deliverPaper(step.paper); }      // 这一句带着一期日报
 
     /* 提示语回到"对话"这一档 —— 上一句可能是选项或结局页留下的。 */
     setHint(HINT_DIALOGUE);
@@ -712,7 +728,7 @@
   /** 说话的人归哪一类：yui（墨色、粗、底下一道线）、me（铅笔）、tell（旁白，没有名字）、other（其他人，墨色）。 */
   function speakerClass(speaker) {
     if (!speaker) { return 'tell'; }
-    if (speaker === 'YUI' || speaker === '？？？') { return 'yui'; }      // 1-4 之前她还没报名字
+    if (speaker === '悠怡' || speaker === 'YUI' || speaker === '？？？') { return 'yui'; }      // 1-4 之前她还没报名字
     if (speaker === '我') { return 'me'; }
     return 'other';
   }
@@ -1425,6 +1441,7 @@
       case 'fast':     toggleFast(); break;
       case 'hide':     closeOverlay(); toggleHidden(); break;
       case 'log':      if (state.overlay === 'log') { closeOverlay(); } else { openLog(); } break;
+      case 'paper':    if (state.overlay === 'paper') { closeOverlay(); } else { openPaper(); } break;
       case 'book':     if (state.overlay === 'book') { closeOverlay(); } else { openBook(); } break;
       case 'settings': openSettings(); break;
       case 'theme':    toggleTheme(); break;
@@ -1456,14 +1473,17 @@
 
     state.overlay = '';
     document.body.classList.remove('paging');
+    document.body.classList.remove('reading');
     window.clearTimeout(state.book.wait);
     state.book.pending = null;
 
     dom.log.classList.add('hidden');
+    dom.paper.classList.add('hidden');
     dom.book.classList.add('hidden');
     dom.bookAsk.classList.add('hidden');
     dom.dialogueLayer.classList.remove('low');
     setControlActive('log', false);
+    setControlActive('paper', false);
     setControlActive('book', false);
 
     /* 是这一页把自动播放停掉的，才恢复 —— 玩家自己关掉的不动。 */
@@ -1488,6 +1508,16 @@
       var by = { ArrowUp: -124, ArrowDown: 124, PageUp: -page, PageDown: page }[event.key];
       if (by) { dom.logScroll.scrollTop += by; event.preventDefault(); }
       if (event.key === 'l' || event.key === 'L') { closeOverlay(); }
+      return;
+    }
+
+    if (state.overlay === 'paper') {
+      if (event.key === 'ArrowLeft') { turnPaper(-1); event.preventDefault(); }
+      if (event.key === 'ArrowRight') { turnPaper(1); event.preventDefault(); }
+      var paperPage = dom.paperBody.clientHeight - 120;
+      var paperBy = { ArrowUp: -120, ArrowDown: 120, PageUp: -paperPage, PageDown: paperPage }[event.key];
+      if (paperBy) { dom.paperBody.scrollTop += paperBy; event.preventDefault(); }
+      if (event.key === 'n' || event.key === 'N') { closeOverlay(); }
       return;
     }
 
@@ -1576,6 +1606,100 @@
     });
 
     dom.logScroll.scrollTop = dom.logScroll.scrollHeight;
+  }
+
+  /* ---------------- 日报：小区印的一张报纸 ---------------- */
+
+  /** 剧本里一共有哪几期（story.papers，由【日报】编出来）。 */
+  function paperList() {
+    return (state.story && state.story.papers) || [];
+  }
+
+  function markPaperFresh(fresh) {
+    var button = dom.tabs.querySelector('button[data-action="paper"]');
+    if (button) { button.classList.toggle('fresh', !!fresh); }
+  }
+
+  /** 剧情走到带着报纸的那一句：这一期送到了。索引贴上亮一个红点，看不看随玩家。 */
+  function deliverPaper(index) {
+    if (index <= state.paper.got || !paperList()[index]) { return; }
+    state.paper.got = index;
+    document.body.classList.add('has-paper');
+    markPaperFresh(true);
+  }
+
+  /** 从头开始、?goto=、读档：这一步之前送到过的几期都算已经在鞋柜上了，不再亮红点。 */
+  function resetPaper(target) {
+    var steps = state.story ? state.story.steps : [];
+    var until = state.indexById[target] || 0;
+    var got = -1;
+
+    for (var i = 0; i < until && i < steps.length; i++) {
+      if (typeof steps[i].paper === 'number' && steps[i].paper > got) { got = steps[i].paper; }
+    }
+
+    state.paper.got = got;
+    state.paper.at = Math.max(got, 0);
+    document.body.classList.toggle('has-paper', got >= 0);
+    markPaperFresh(false);
+  }
+
+  function openPaper() {
+    if (state.overlay === 'paper' || state.inSettings || state.paper.got < 0) { return; }
+
+    closeOverlay();
+    pauseForOverlay();
+    state.overlay = 'paper';
+    state.paper.at = state.paper.got;
+
+    markPaperFresh(false);
+    renderPaper();
+    document.body.classList.add('paging');
+    document.body.classList.add('reading');
+    dom.paper.classList.remove('hidden');
+    setControlActive('paper', true);
+  }
+
+  /** 翻到上一期 / 下一期（只能翻到已经送到的）。 */
+  function turnPaper(by) {
+    var at = state.paper.at + by;
+    if (at < 0 || at > state.paper.got) { return; }
+    state.paper.at = at;
+    renderPaper();
+  }
+
+  function renderPaper() {
+    var issue = paperList()[state.paper.at];
+    dom.paperItems.innerHTML = '';
+    if (!issue) { return; }
+
+    dom.paperDay.textContent = issue.day ? '第 ' + issue.day + ' 天' : '';
+
+    /* 第一条是头条，通栏；其余的排成两栏。 */
+    issue.items.forEach(function (item, index) {
+      var box = document.createElement('div');
+      box.className = 'paper-item' + (index === 0 ? ' lead' : '');
+
+      var column = document.createElement('small');
+      column.textContent = item.column;
+      var title = document.createElement('h3');
+      title.textContent = item.title;
+      box.appendChild(column);
+      box.appendChild(title);
+
+      /* 正文里的「／」是分段：一方的说法一段。 */
+      item.body.split('／').forEach(function (part) {
+        var body = document.createElement('p');
+        if (window.FxText) { FxText.set(body, part.trim()); } else { body.textContent = part.trim(); }
+        box.appendChild(body);
+      });
+      dom.paperItems.appendChild(box);
+    });
+
+    dom.paperNo.textContent = (state.paper.at + 1) + ' / ' + (state.paper.got + 1);
+    dom.paperOlder.disabled = state.paper.at <= 0;
+    dom.paperNewer.disabled = state.paper.at >= state.paper.got;
+    dom.paperBody.scrollTop = 0;
   }
 
   /* ---------------- 记录：翻开的笔记本 ---------------- */
@@ -1992,6 +2116,7 @@
       state.expression = lastBefore(target, function (step) { return step.expression; }) || 'neutral';
       setDay(target === story.steps[0].id ? 0 : dayAt(target));
 
+      resetPaper(target);
       placeBefore(target);
       goTo(target);
     });
@@ -2430,6 +2555,17 @@
       if (event.target.closest('[data-do="close"]')) { event.stopPropagation(); closeOverlay(); }
     });
 
+    dom.paper.addEventListener('click', function (event) {
+      var target = event.target.closest('[data-do]');
+      event.stopPropagation();
+      if (!target) { return; }
+      switch (target.getAttribute('data-do')) {
+        case 'close': closeOverlay(); break;
+        case 'older': turnPaper(-1); break;
+        case 'newer': turnPaper(1); break;
+      }
+    });
+
     dom.book.addEventListener('click', function (event) {
       var target = event.target.closest('[data-do]');
       event.stopPropagation();
@@ -2531,6 +2667,7 @@
         case 'a': case 'A': toggleAuto(); break;
         case 'f': case 'F': toggleFast(); break;
         case 'l': case 'L': openLog(); break;
+        case 'n': case 'N': openPaper(); break;
         case 'b': case 'B': toggleBackdrop(); break;
         case 'g': case 'G': toggleGuides(); break;
 

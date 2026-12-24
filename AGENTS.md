@@ -4,10 +4,8 @@ Unity 6000.1.17f1 视觉小说《谁的家》。界面是 `WebUI/` 下的网页�
 
 ## 文档在哪
 
-- `完整剧本.txt`：剧本正文，末尾附录是标注语法和数值规则。
-- `SCRIPT_DESIGN.md`：剧本机制设计（选择向量）。
 - `UI_DESIGN.md`：前端重设计方案和进度。
-- `WebUI/README.md`：前端的详细设计说明。**大量内容还是上一版剧本的，没有同步。**
+- `WebUI/README.md`：前端的详细设计说明。**部分内容没有同步。**
 
 ## 改了剧本之后
 
@@ -225,3 +223,8 @@ node WebUI/tools/shot.js "<url>" out.png 2500 "drag:960:403:960:360@900"        
 - 剧情由**网页**来走，浏览器里和 Unity 里都是（`app.js` + `engine.js`：分支、向量、犹豫判定）。在 Unity 的 MainRoom 里，`WebStoryDriver.cs` 收到游戏页的 `ready` 后回 `story.start { stepId, engine }`，网页每走一步报一次 `story.at { stepId, title, expression, engine }`：C# 据此换 YUI 的表情（`hidden` = 她不在场，立绘藏起来；对照表在 `WebStoryDriver.ExpressionFor`）、存档时记下位置和引擎状态。`GameManager.webDrivesStory` 开着时 C# 不播旧的 `StoryAsset`；旧的 C# 驱动那条路（`StoryManager`、bridge 模式）还在，但已经不走了。
 - MainRoom 里的立绘是 `CharacterRoot/yui-sister`（Layer 6，由 Live2D Camera 画；名字改不了，Cubism 会把它改回模型名，所以代码里按组件找它，不按名字）。取景是膝上半身：高度约为 Live2D Camera 视野的 1.55 倍，头顶离画面上沿 4%。
 - 四套界面主题的 id 和底色与 C# 的 `ChapterTransition.WashFor()` 各存一份，改一边必须改另一边。
+
+## 草稿预览和日报界面
+
+- 预览草稿：`node WebUI/tools/build-story.js --draft <草稿.txt>` 生成 `WebUI/story.draft.js`（已被 git 忽略），浏览器打开 `WebUI/index.html?story=draft`。草稿可以没有结局，走到头是一张「草稿到此为止」。
+- 日报：剧本里写 `【日报】` … `【日报结束】`，中间一行一条「栏目｜标题｜正文」，第一条是头条。它挂在后面第一句台词上，剧情走到那一句，对话纸条上的「日报」索引贴亮一个红点；点它（或按 N）打开一整张报纸，左右键翻旧的。没有日报的剧本里这张索引贴不出现。实现在 `app.js` 的 `openPaper` / `renderPaper`，样式在 `paper.css` 的 `#paper`。

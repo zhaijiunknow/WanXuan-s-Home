@@ -5,6 +5,9 @@
    用法（在工程根目录）：
 
      node WebUI/tools/build-story.js
+     node WebUI/tools/build-story.js --draft 新剧本.txt     把一份还没写完的草稿编成 WebUI/story.draft.js，
+                                                          浏览器里用 index.html?story=draft 预览；不碰 story.js。
+                                                          草稿可以没有结局，走到头是一张「草稿到此为止」。
 
    产物：
      WebUI/story.js          window.VN_STORY        完整剧本
@@ -46,9 +49,10 @@ var path = require('path');
 var FxText = require('../fx-text.js');   // 文字特效的标记（{红+抖|出去。}），这里只用它来校验
 
 var ROOT = path.resolve(__dirname, '..', '..');
-var SOURCE = path.join(ROOT, '完整剧本.txt');
+var SOURCE = path.join(ROOT, '新剧本.txt');
 var OUT = path.join(ROOT, 'WebUI', 'story.js');
 var OUT_SAMPLE = path.join(ROOT, 'WebUI', 'story.sample.js');
+var OUT_DRAFT = path.join(ROOT, 'WebUI', 'story.draft.js');
 
 var STORY_ID = 'resident_included';
 var STORY_TITLE = '谁的家';
@@ -66,10 +70,10 @@ var RULES = {
   /* 前期每次犹豫姿态 +1，累计上限 */
   earlyBonusCap: 4,
   /* 后期犹豫次数达到它 → 结局 E */
-  lateHesitationsForE: 4,
+  lateHesitationsForE: 5,
   /* 结局象限阈值 */
-  near: 6,
-  equal: 6,
+  near: 5,
+  equal: 5,
   /* 沉默计时走到这个比例时，尾尖停住 */
   tailStillAt: 0.7,
   tags: {
@@ -80,11 +84,11 @@ var RULES = {
 };
 
 var ENDINGS = {
-  A: { title: '我们的家', message: '没写错。只是没写全。' },
+  A: { title: '我们的家', message: '外头报纸明天大概还会接着吵。\n屋里茶刚沏好，人就在对面坐着。' },
   B: { title: '都行', message: '我已经很久没有听见她说“不”了。' },
-  C: { title: '常客', message: '这算不算家，我们谁也没有问过。' },
-  D: { title: '空房子', message: '空着的，是信箱上的那张名牌。' },
-  E: { title: '没关上的门', message: '今天是第三十一天。\n明天也是。' }
+  C: { title: '常客', message: '我们还是住在同一间屋子里，\n只是她再也没偷夹我碗里的鱼板。' },
+  D: { title: '空房子', message: '信箱上留给两个人的名牌，\n如今空着一半。' },
+  E: { title: '没关上的门', message: '今天先过生日，\n麻烦事……明天再说吧。' }
 };
 
 /* 这些类型的步骤，默认接到"文件里的下一步" */
@@ -173,6 +177,14 @@ function compile(text) {
   var endingKey = '';
   var definedTags = {};
 
+  /* 小区日报：【日报】到【日报结束】之间，一行一条「栏目｜标题｜正文」。
+     一期一期收进 papers，随 story.js 一起给页面；刚收完的那一期挂到下一句台词上（step.paper），
+     剧情走到那一句，这一期就算送到了，页面上的「日报」索引贴会亮。看不看随玩家。 */
+  var papers = [];
+  var pendingPaper = -1;
+  var paperOpen = null;
+  var currentDay = 0;
+
   function fail(lineNo, message) {
     errors.push('第 ' + lineNo + ' 行：' + message);
   }
@@ -208,6 +220,11 @@ function compile(text) {
       if (pendingExpression && step.type !== 'marker') {
         step.expression = pendingExpression;
         pendingExpression = null;
+      }
+
+      if (pendingPaper >= 0 && (step.type === 'narration' || step.type === 'dialogue')) {
+        step.paper = pendingPaper;
+        pendingPaper = -1;
       }
     }
 
@@ -267,6 +284,31 @@ function compile(text) {
     if (!line) { continue; }
 
     if (line.indexOf('附录：') === 0) { break; }
+
+    /* ---- 日报 ---- */
+    if (paperOpen) {
+      if (line === '【日报结束】') {
+        if (!paperOpen.items.length) { fail(lineNo, '这一期日报是空的'); }
+        papers.push(paperOpen);
+        pendingPaper = papers.length - 1;
+        paperOpen = null;
+        continue;
+      }
+
+      var cells = line.split('｜');
+      if (cells.length !== 3 || !cells[0].trim() || !cells[1].trim() || !cells[2].trim()) {
+        fail(lineNo, '日报的一条要写成「栏目｜标题｜正文」');
+      } else {
+        paperOpen.items.push({ column: cells[0].trim(), title: cells[1].trim(), body: checkFx(lineNo, cells[2].trim()) });
+      }
+      continue;
+    }
+
+    if (line === '【日报】') {
+      if (collecting) { fail(lineNo, '【日报】不能写在选项和它的标注中间'); }
+      paperOpen = { day: currentDay, items: [] };
+      continue;
+    }
 
     /* ---- 选择节点的选项和标注：紧跟在【玩家选项】后面 ---- */
     if (collecting) {
@@ -381,6 +423,7 @@ function compile(text) {
         var dm = m[1].match(/第\s*(\d+)\s*天/);
         if (prev && prev.type === 'marker' && !prev.chapter) {
           prev.day = dm ? parseInt(dm[1], 10) : 0;
+          currentDay = prev.day;
         } else {
           fail(lineNo, '【日期】必须紧跟在场景标题后面');
         }
@@ -497,10 +540,11 @@ function compile(text) {
   closeEnding();
 
   if (condStack.length) { errors.push('有 ' + condStack.length + ' 个【若】没有【若结束】'); }
+  if (paperOpen) { errors.push('有一期【日报】没有【日报结束】'); }
 
   validate(steps, definedTags, errors);
 
-  return { steps: steps, errors: errors };
+  return { steps: steps, errors: errors, papers: papers };
 }
 
 /* ------------------------------------------------------------
@@ -622,9 +666,33 @@ function buildSample(steps) {
   return kept;
 }
 
+/** 草稿可以没写完：没有结局不算错，走到头的地方接一张「草稿到此为止」。 */
+function finishDraft(result) {
+  var END = 'draft-end';
+
+  result.errors = result.errors.filter(function (error) {
+    return !/结局规则用到的标签/.test(error) && !/指向不存在的步骤：undefined$/.test(error);
+  });
+
+  result.steps.forEach(function (step) {
+    if (LINKS_FORWARD[step.type] && step.next === undefined) { step.next = END; }
+  });
+
+  result.steps.push({
+    id: END, type: 'end', endingKey: '',
+    endingTitle: '草稿到此为止',
+    endingMessage: '后面的还没有写。'
+  });
+}
+
 function main() {
-  var text = fs.readFileSync(SOURCE, 'utf8');
+  var args = process.argv.slice(2);
+  var draft = args[0] === '--draft';
+  var source = draft ? path.resolve(ROOT, args[1] || '新剧本.txt') : SOURCE;
+
+  var text = fs.readFileSync(source, 'utf8');
   var result = compile(text);
+  if (draft) { finishDraft(result); }
 
   if (result.errors.length) {
     console.error('剧本编译失败，共 ' + result.errors.length + ' 处：');
@@ -636,15 +704,27 @@ function main() {
   var count = {};
   steps.forEach(function (step) { count[step.type] = (count[step.type] || 0) + 1; });
 
-  var note = '由 WebUI/tools/build-story.js 从 完整剧本.txt 生成，不要手改。';
+  if (draft) {
+    fs.writeFileSync(OUT_DRAFT, render('VN_STORY', '由 WebUI/tools/build-story.js --draft 从 ' + path.basename(source) + ' 生成的草稿预览，不要手改。', {
+      version: 2, storyId: STORY_ID + '_draft', storyTitle: STORY_TITLE, isDraft: true, rules: RULES, papers: result.papers, steps: steps
+    }));
+
+    console.log('已生成草稿预览 ' + path.relative(ROOT, OUT_DRAFT) + '：' + steps.length + ' 步，日报 ' + result.papers.length + ' 期');
+    console.log('  ' + Object.keys(count).sort().map(function (type) {
+      return type + ' ' + count[type];
+    }).join(' / '));
+    return;
+  }
+
+  var note = '由 WebUI/tools/build-story.js 从 新剧本.txt 生成，不要手改。';
 
   fs.writeFileSync(OUT, render('VN_STORY', note, {
-    version: 2, storyId: STORY_ID, storyTitle: STORY_TITLE, rules: RULES, steps: steps
+    version: 2, storyId: STORY_ID, storyTitle: STORY_TITLE, rules: RULES, papers: result.papers, steps: steps
   }));
 
   fs.writeFileSync(OUT_SAMPLE, render('VN_SAMPLE_STORY', note + ' 只有序章，story.js 缺失时兜底用。', {
     version: 2, storyId: STORY_ID + '_sample', storyTitle: STORY_TITLE, isSample: true,
-    rules: RULES, steps: buildSample(steps)
+    rules: RULES, papers: result.papers, steps: buildSample(steps)
   }));
 
   console.log('已生成 ' + path.relative(ROOT, OUT) + '：' + steps.length + ' 步');

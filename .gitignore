@@ -32,3 +32,6 @@ node_modules/
 
 # Generated diagnostics / cache
 sysinfo.txt
+
+# 草稿预览（node WebUI/tools/build-story.js --draft 生成）
+WebUI/story.draft.js

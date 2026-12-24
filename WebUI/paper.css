@@ -158,6 +158,11 @@
 #tabs button:hover, .tab:hover { transform: translateY(-5px); color: var(--p-ink); }
 #tabs button.active, .tab.active { background: var(--p-tape); color: var(--p-ink); font-weight: bold; transform: translateY(-10px); }
 #tabs button.gap { margin-left: 22px; }
+/* 「日报」这一张：还没有送来过报纸时不出现；有新的一期没看，右上角一个红点。 */
+#tabs button { position: relative; }
+#tabs button[data-action="paper"] { display: none; }
+body.has-paper #tabs button[data-action="paper"] { display: block; }
+#tabs button.fresh::after { content: ""; position: absolute; right: 7px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: var(--p-seal); border: 2px solid var(--p-line); }
 
 /* ============================================================
    选项：几张便签
@@ -246,6 +251,32 @@
 .choice-tail path { fill: none; stroke: #3a2d27; stroke-width: 7; stroke-linecap: round; }
 .choice-tail.still svg { animation-play-state: paused; }
 @keyframes tail-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
+
+/* ============================================================
+   日报：小区印的一张报纸（比笔记本的纸灰一点，两栏，头条通栏）
+   ============================================================ */
+#paper { position: absolute; left: 300px; right: 300px; top: 56px; bottom: -8px; transition: transform 0.32s cubic-bezier(.3, .9, .4, 1), opacity 0.2s ease, visibility 0s; }
+#paper.hidden { transform: translateY(1000px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.26s ease-in, opacity 0.2s ease 0.06s, visibility 0s linear 0.3s; }
+#paper-sheet { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#paper-sheet i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #ECE5D3; }
+#paper-body { position: absolute; left: 76px; right: 76px; top: 46px; bottom: 34px; overflow-y: auto; scrollbar-width: none; color: var(--p-ink); }
+#paper-body::-webkit-scrollbar { display: none; }
+#paper-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; border-bottom: 7px double var(--p-ink); }
+#paper-head b { font-size: 76px; line-height: 1.1; letter-spacing: 20px; }
+#paper-head span { font-size: 24px; letter-spacing: 5px; color: var(--p-pencil-dark); }
+#paper-items { column-count: 2; column-gap: 60px; column-rule: 2px solid rgba(42, 33, 27, 0.3); margin-top: 24px; }
+.paper-item { break-inside: avoid; margin: 0 0 28px; }
+.paper-item small { display: inline-block; padding: 1px 12px 2px 16px; background: var(--p-ink); color: #ECE5D3; font-size: 20px; letter-spacing: 6px; }
+.paper-item h3 { margin: 10px 0 6px; font-size: 33px; line-height: 1.3; letter-spacing: 2px; }
+.paper-item p { margin: 0; font-size: 25px; line-height: 1.75; letter-spacing: 1px; color: #4A3F37; text-align: justify; }
+.paper-item p + p { margin-top: 10px; }
+.paper-item.lead { column-span: all; padding-bottom: 22px; margin-bottom: 24px; border-bottom: 2px solid rgba(42, 33, 27, 0.3); }
+.paper-item.lead h3 { font-size: 46px; letter-spacing: 4px; }
+.paper-item.lead p { font-size: 28px; }
+#paper-turn { display: flex; justify-content: center; align-items: center; gap: 34px; padding: 6px 0 4px; border-top: 2px solid var(--p-ink); font-size: 22px; letter-spacing: 3px; color: var(--p-pencil-dark); }
+#paper-turn button { font: inherit; padding: 2px 4px; background: none; border: 0; border-bottom: 2px solid var(--p-ink); color: var(--p-ink); letter-spacing: 4px; cursor: pointer; }
+#paper-turn button:disabled { opacity: 0.22; cursor: default; }
+#paper-close { position: absolute; right: 60px; top: -40px; height: 64px; z-index: -1; }
 
 /* ============================================================
    回看：对话那条纸往上长成了一整页
@@ -368,7 +399,7 @@ body.dev #controls { display: flex; }
 /* ---------- 收起界面 / 设置页开着 ---------- */
 body.ui-hidden #dialogue-layer, body.ui-hidden #calendar, body.ui-hidden #place, body.ui-hidden #chapter-banner,
 body.ui-hidden #hint, body.ui-hidden #controls { opacity: 0; pointer-events: none; }
-body.in-settings #calendar, body.in-settings #place, body.in-settings #log, body.in-settings #book { visibility: hidden; }
+body.in-settings #calendar, body.in-settings #place, body.in-settings #log, body.in-settings #book, body.in-settings #paper { visibility: hidden; }
 /* 回看、记录开着的时候，场景条和日历让开（不然从纸边露出半截）。结局卡出来时也一样。 */
 body.paging #calendar, body.paging #place, body.at-ending #calendar, body.at-ending #place { opacity: 0; }
 body.at-ending #dialogue-layer { transform: translateY(196px); }
@@ -379,7 +410,9 @@ body.handoff-arriving:not(.ui-hidden) #dialogue-layer:not(.hidden) { animation: 
 @keyframes strip-arrive { from { opacity: 0; transform: translateY(60px); } }
 
 /* 记录页开着时，纸条（连同索引贴）要在本子上面。 */
-#log, #book { z-index: 4; }
+#log, #book, #paper { z-index: 4; }
+/* 日报比对话纸窄，开着的时候对话纸先让开，关上再回来。 */
+body.reading #dialogue-layer { opacity: 0; pointer-events: none; }
 #dialogue-layer.low { z-index: 5; }
 #hint { z-index: 6; }
 
