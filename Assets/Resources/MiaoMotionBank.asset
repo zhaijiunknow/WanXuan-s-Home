@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 887b620a6509441a96db9095c8ccdb1a, type: 3}
+  m_Name: MiaoMotionBank
+  m_EditorClassIdentifier:
+  origin: {fileID: 154175842659324049, guid: 71825196f8d1329488cda91b6d24f9ea, type: 3}
+  lolita: {fileID: 1037579693544799671, guid: edc48fb2a5a071741bb2dc5882a55d1c, type: 3}
+  motions:
+  - {fileID: 4900000, guid: 53eb919b42a771c47a1a88208008775a, type: 3}
+  - {fileID: 4900000, guid: e3ed89a4bfd44034b9247c02ad852536, type: 3}
+  - {fileID: 4900000, guid: 5203f293a7327114c9070d322a1895d1, type: 3}
+  - {fileID: 4900000, guid: 1b841944a13c1c84dbf37a8eff04de76, type: 3}
+  - {fileID: 4900000, guid: c084c1c6b20bf7b41842a44b3fe59e78, type: 3}
+  - {fileID: 4900000, guid: 704be0e47b3b8a34884f0c6ca10dafb9, type: 3}
+  - {fileID: 4900000, guid: 5292dfc0e5bbad54c80205e4e1c96929, type: 3}
+  - {fileID: 4900000, guid: 63c2d2ee14802b6469d73e11c8d3f759, type: 3}
+  - {fileID: 4900000, guid: 0d28e5dc87107d44896bdb0abfb0fb63, type: 3}
+  - {fileID: 4900000, guid: fbd908a9d58299b48bd62cca64e0a012, type: 3}
+  - {fileID: 4900000, guid: b6e50dddca6c9424a812b2d8cc9330de, type: 3}
+  - {fileID: 4900000, guid: 33b76f9c490d1e34e9cfc6972de2d287, type: 3}
+  - {fileID: 4900000, guid: 8c1a8465f779d1e48a22e7004e50814b, type: 3}
+  - {fileID: 4900000, guid: e3b1e975941909d44b8b31762c9f1b6f, type: 3}
+  - {fileID: 4900000, guid: 95e61229c14263c429ca46f5b196c0e6, type: 3}

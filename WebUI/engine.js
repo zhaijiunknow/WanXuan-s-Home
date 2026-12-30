@@ -200,6 +200,17 @@
 
     /** 按附录第四节的优先级算结局，返回 'A' … 'E'。 */
     function ending() {
+      // 喵宇宙试玩判定：战报必得，另两枚锚点分别来自约定和雨夜。
+      if (story.storyId === 'miao') {
+        var picked = function (id) { return (state.nodes[id] || {}).key; };
+        var final = state.nodes['N4-2'];
+        if (final && (final.timedOut || final.key === 'B')) { return 'D'; }
+        var anchors = [picked('N1-2'), picked('N3-1')].filter(function (key) {
+          return key === 'A' || key === 'B';
+        }).length;
+        if (anchors === 0 || picked('N4-1') === 'B') { return 'C'; }
+        return anchors === 2 ? 'A' : 'B';
+      }
       var tags = rules.tags || {};
       var has = function (name) { return !!state.tags[name]; };
       var near = state.d >= rules.near;

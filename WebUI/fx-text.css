@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    幅度都用 em 写，所以字多大特效就跟着多大。
    --fx-amp 是全局强度：full = 1，soft = 0.45，off 时动画整个关掉。
-   颜色可以被页面覆盖：--fx-red / --fx-blue / --fx-gold。
+   颜色可以被页面覆盖：--fx-red / --fx-blue / --fx-gold / --fx-violet。
    ============================================================ */
 
 :root { --fx-amp: 1; }
@@ -15,6 +15,7 @@
 .fx-red { color: var(--fx-red, #D4502F); }
 .fx-blue { color: var(--fx-blue, #6E93C4); }
 .fx-gold { color: var(--fx-gold, #D9A441); }
+.fx-violet { color: var(--fx-violet, #785591); }
 .fx-dim { opacity: 0.5; }
 
 .fx-big { font-size: 1.4em; font-weight: 900; line-height: 1; }
@@ -47,17 +48,39 @@
   50% { transform: translateY(calc(-0.12em * var(--fx-amp))); }
 }
 
+/* 敲 / 亮都只演一遍；终态由字本身的样式决定。 */
+@keyframes fx-stamp {
+  from { transform: translateY(calc(-.17em * var(--fx-amp))) scale(calc(1 + .14 * var(--fx-amp))); }
+  38% { transform: translateY(calc(.045em * var(--fx-amp))) scale(calc(1 - .07 * var(--fx-amp))); }
+  68% { transform: translateY(calc(-.035em * var(--fx-amp))); }
+  to { transform: none; }
+}
+@keyframes fx-glint {
+  from { color: inherit; text-shadow: none; }
+  45% { text-shadow: 0 0 calc(.16em * var(--fx-amp)) currentColor; }
+  to { text-shadow: none; }
+}
+
+/* 划线跟着整段字宽走，短语不会在中间断行。 */
+.fx-strike { display: inline-block; position: relative; }
+.fx-strike::after {
+  content: ''; position: absolute; left: -2%; right: -2%; top: 49%; height: .065em;
+  background: currentColor; border-radius: 50%; transform: rotate(-6deg);
+  animation: fx-strike .26s .38s ease-out both; pointer-events: none;
+}
+@keyframes fx-strike { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
 /* 渗：从原来的颜色慢慢变红，变完停住。 */
 @keyframes fx-bleed {
   to { color: var(--fx-red, #D4502F); }
 }
 
 /* 关掉特效：不动，但"渗"要直接是变完之后的颜色，否则这段话的重音就丢了。 */
-:root[data-fx="off"] .fx-c { animation: none !important; }
+:root[data-fx="off"] .fx-c, :root[data-fx="off"] .fx-strike::after { animation: none !important; }
 :root[data-fx="off"] .fx-bleed { color: var(--fx-red, #D4502F); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-c { animation: none !important; }
+  .fx-c, .fx-strike::after { animation: none !important; }
   .fx-bleed { color: var(--fx-red, #D4502F); }
 }
 

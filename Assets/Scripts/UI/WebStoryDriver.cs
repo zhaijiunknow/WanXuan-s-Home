@@ -8,13 +8,15 @@ using UnityEngine;
 ///
 ///   收  ready                 游戏页载入好了 → 回 story.start
 ///   发  story.start { stepId, engine }   从哪一步开始；engine 是读档时带回去的引擎状态（标签、向量…），新游戏为空
-///   收  story.at { stepId, title, expression, engine }   网页每走到一步都报一次：
+///   收  story.sound { name, rain, music, musicGain, reset, fast }   字到才响，读档和快进清掉短音
+///   收  story.at { stepId, title, expression, room, walkSeconds, look, motion, gesture, shot, effect, instant, engine }   网页每走到一步都报一次：
 ///                             · 记下来，存档时用（SaveSlotChannel 读 Current）
 ///                             · 按 expression 换 YUI 的表情；hidden = 她不在场，立绘藏起来
 ///
 /// 表情：剧本里写的是 neutral / idle / happy / sad / angry / surprised，
 /// 模型（yui-sister）里只有十几个 exp3 表情，下面 ExpressionFor 是两边的对照表。
 /// </summary>
+[DefaultExecutionOrder(500)] // Cubism 物理和自动眨眼之后，提交模型参数之前
 public class WebStoryDriver : MonoBehaviour
 {
     /// <summary>网页现在读到哪了。没有剧情在跑时 stepId 为空。</summary>
@@ -33,6 +35,10 @@ public class WebStoryDriver : MonoBehaviour
     private WebUiBridge bridge;
     private CubismExpressionController expressions;
     private GameObject portrait;
+    private MiaoWardrobe acting;
+    private MiaoRoom room;
+    private MiaoSounds sounds;
+    private AtPayload pendingActor;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoInstall()
@@ -50,15 +56,47 @@ public class WebStoryDriver : MonoBehaviour
         if (current == bridge) { return; }
 
         if (bridge != null) { bridge.MessageReceived -= HandleMessage; }
+        ResetStage(true);
         bridge = current;
-        if (bridge != null) { bridge.MessageReceived += HandleMessage; }
+        if (bridge == null) return;
+        bridge.MessageReceived += HandleMessage;
 
-        expressions = FindFirstObjectByType<CubismExpressionController>();
+        if (expressions == null) expressions = FindFirstObjectByType<CubismExpressionController>(FindObjectsInactive.Include);
         portrait = expressions != null ? expressions.gameObject : null;
+        acting = portrait != null ? new MiaoWardrobe(portrait) : null;
+    }
+
+    private void LateUpdate()
+    {
+        sounds?.Tick();
+        room?.Tick();
+        // 跨场时让旧立绘和房间一同淡出，幕布盖实时再演最新一句，避免提前露脸或换装。
+        if (pendingActor != null && room?.WaitingForCut != true)
+        {
+            var p = pendingActor;
+            pendingActor = null;
+            acting?.Play(p.expression, p.shot, p.gesture, p.motion, p.look, p.instant);
+        }
+        acting?.Tick();
+    }
+
+    private void ResetStage(bool disposeActors = false)
+    {
+        pendingActor = null;
+        sounds?.Stop();
+        room?.Dispose();
+        room = null;
+        if (disposeActors)
+        {
+            acting?.Dispose();
+            acting = null;
+        }
+        else if (portrait != null) acting?.Reset();
     }
 
     private void OnDestroy()
     {
+        ResetStage(true);
         if (bridge != null) { bridge.MessageReceived -= HandleMessage; }
     }
 
@@ -75,6 +113,11 @@ public class WebStoryDriver : MonoBehaviour
                 PendingEngine = null;
                 break;
 
+            case "story.sound":
+                sounds ??= new MiaoSounds(gameObject);
+                sounds.Apply(JsonUtility.FromJson<MiaoSounds.Message>(json)?.payload);
+                break;
+
             case "story.at":
                 var message = JsonUtility.FromJson<AtMessage>(json);
                 if (message == null || message.payload == null) { break; }
@@ -82,7 +125,21 @@ public class WebStoryDriver : MonoBehaviour
                 Current.stepId = message.payload.stepId;
                 Current.title = message.payload.title;
                 Current.engine = message.payload.engine;
-                ShowExpression(message.payload.expression);
+                var p = message.payload;
+                if (p.stepId != null && p.stepId.StartsWith("miao:", StringComparison.Ordinal))
+                {
+                    // han / yyy / xxy 是漫画汗滴、眩晕眼和星星眼，并非悲伤、惊讶和微笑。
+                    if (expressions != null) expressions.CurrentExpressionIndex = -1;
+                    sounds ??= new MiaoSounds(gameObject);
+                    if (room == null && Camera.main != null) room = new MiaoRoom(Camera.main, sounds);
+                    room?.Play(p.room, p.shot, p.effect, p.walkSeconds, p.instant);
+                    pendingActor = p;
+                }
+                else
+                {
+                    ResetStage();
+                    ShowExpression(p.expression);
+                }
                 break;
         }
     }
@@ -134,6 +191,14 @@ public class WebStoryDriver : MonoBehaviour
         public string stepId;
         public string title;
         public string expression;
+        public string shot;
+        public string gesture;
+        public string room;
+        public float walkSeconds;
+        public string look;
+        public string motion;
+        public string effect;
+        public bool instant;
         public string engine;
     }
 

@@ -283,6 +283,7 @@ public class DeskMenu : MonoBehaviour
 
     private Camera mainCamera;
     private bool cameraAtWindow;
+    public bool ControlsCamera => cameraAtWindow || cameraBlend != null;
     private Vector3 deskCameraPosition;
     private Quaternion deskCameraRotation;
     private float deskFieldOfView;

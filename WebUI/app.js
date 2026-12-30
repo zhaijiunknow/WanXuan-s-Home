@@ -54,7 +54,7 @@
   // 本页不渲染立绘（那是 Unity 的事），这张表只给开发 HUD 用。
   var EXPRESSION_NAMES = {
     neutral: '平静', idle: '待机', happy: '放松',
-    sad: '低落', angry: '警觉', surprised: '受惊', hidden: '不在场'
+    sad: '低落', angry: '警觉', surprised: '受惊', smile: '轻笑', listen: '凝视', shy: '躲闪', perfect: '完美', hidden: '不在场'
   };
 
   /* 选项轨迹记录用的兜底规则。
@@ -239,6 +239,7 @@
     typing: false,
     typeTimer: null,
     autoTimer: null,
+    walkUntil: 0,
 
     auto: false,
     fast: false,
@@ -325,7 +326,7 @@
 
     /* 评审用：?save=1 在浏览器里假装有几条存档（没有 Unity 时记录页是空的）。 */
     if (queryParam('save') && !VNBridge.hasHost()) {
-      ['N2-4', 'N2-2', 'N1-3', 'N1-1', 'N0-2'].forEach(function (id, index) {
+      ['N4-2', 'N3-1', 'N2-1', 'N1-1', 'N0-2'].forEach(function (id, index) {
         state.book.slots.push({ id: 'demo' + index, stepId: id, title: '', time: '12-0' + (7 - index) + ' 21:4' + index, image: 'settings/preview/desk_wide.jpg' });
       });
     }
@@ -365,7 +366,7 @@
 
     /* 评审用的两个地址参数（只在浏览器里直接打开时有意义）：
          ?hud=1        一打开就显示开发 HUD
-         ?goto=步骤id   从指定的步骤开始，比如 ?goto=N2-4 直接看那个选择节点 */
+         ?goto=步骤id   从指定的步骤开始，比如 ?goto=N1-2 直接看那个选择节点 */
     if (queryParam('hud')) { toggleHud(); }
 
     if (state.mode === 'standalone') {
@@ -380,7 +381,7 @@
     } else {
       // bridge 模式下等 C# 发 story.load；同时先尝试本地 story.js 供 HUD 显示进度
       loadStory().then(function (story) {
-        if (story && story.steps && story.steps.length) {
+        if (!state.webDriven && story && story.steps && story.steps.length) {
           prepareStory(story, true);
         }
       });
@@ -531,7 +532,13 @@
       });
   }
 
+  function loadLegacy() {
+    if (window.VN_LEGACY) { return Promise.resolve(window.VN_LEGACY); }
+    return loadScript('story.legacy.js').then(function () { return window.VN_LEGACY; });
+  }
+
   function loadStory() {
+    if (queryParam('story') === 'legacy') { return loadLegacy(); }
     // 顺序有讲究：
     //   1) story.js  —— <script> 加载不受 file:// 的 CORS 限制。
     //                  嵌进 CEF / WebView 时只有这一条能成，fetch 必被拒。
@@ -549,7 +556,14 @@
   }
 
   function prepareStory(story, forHudOnly) {
-    if (!forHudOnly) { state.story = story; }
+    if (!forHudOnly) {
+      state.story = story;
+      var miao = story.storyId === 'miao';
+      document.body.classList.toggle('miao', miao);
+      dom.calendar.querySelector('.head').textContent = miao ? '占领' : '试住';
+      dom.calendar.querySelector('.foot').textContent = miao ? '天' : '共 30 天';
+      document.title = story.storyTitle + ' · 游戏界面';
+    }
     state.byId = {};
     state.indexById = {};
     state.total = story.steps.length;
@@ -603,6 +617,13 @@
     var first = story.steps[0].id;
     var wanted = queryParam('goto');
     var target = (wanted && lookup(wanted)) ? wanted : first;
+    if (story.storyId === 'miao' && /^L\d{4}$/.test(wanted)) {
+      var line = Number(wanted.slice(1));
+      var matches = story.steps.filter(function (s) { return s.line === line; });
+      var match = matches.find(function (s) { return s.type === 'dialogue'; }) || matches[0];
+      if (match) { target = match.id; }
+    }
+    state.expression = lastBefore(target, function (s) { return s.expression; }) || 'neutral';
 
     setDay(target === first ? 0 : dayAt(target));
     resetPaper(target);
@@ -666,11 +687,16 @@
 
     state.currentId = id;
     state.currentStep = step;
+    // 自动播放等走到门边再接敲门/回话；手动翻页不锁输入，读档和快进也不用等。
+    state.walkUntil = state.webDriven && step.walkSeconds && !state.restoring && !state.fast && !MiaoStage.reduced()
+      ? performance.now() + step.walkSeconds * 1000 + 200 : 0;
     execute(step);
     reportStep(id);
   }
 
   function execute(step) {
+    MiaoSound.enter(state, step);
+    MiaoStage.enter(step, state.fast, state.story.storyId === 'miao', state.restoring);
     switch (step.type) {
       case 'narration':
       case 'dialogue':
@@ -728,7 +754,7 @@
   /** 说话的人归哪一类：yui（墨色、粗、底下一道线）、me（铅笔）、tell（旁白，没有名字）、other（其他人，墨色）。 */
   function speakerClass(speaker) {
     if (!speaker) { return 'tell'; }
-    if (speaker === '悠怡' || speaker === 'YUI' || speaker === '？？？') { return 'yui'; }      // 1-4 之前她还没报名字
+    if (speaker === '林悠怡' || speaker === '陌生猫娘' || speaker === '悠怡' || speaker === 'YUI' || speaker === '？？？') { return 'yui'; }      // 1-4 之前她还没报名字
     if (speaker === '我') { return 'me'; }
     return 'other';
   }
@@ -745,6 +771,7 @@
        打字机按去掉标记后的纯文字走，画到页面上的事交给 FxText。 */
     state.fx = window.FxText ? FxText.typer(dom.dialogueText, text) : null;
     state.fullText = state.fx ? state.fx.plain : text;
+    dom.dialogueText.classList.toggle('dense', state.fullText.length > 78);
     state.typedLength = 0;
     state.typing = true;
 
@@ -770,11 +797,20 @@
 
     var ch = state.fullText.charAt(state.typedLength);
     state.typedLength++;
+    MiaoSound.tick(state, ch);
     renderText(state.fullText.slice(0, state.typedLength));
 
     /* {慢|…} 里的字打得慢四倍。 */
     var slow = (state.fx && state.fx.slowAt(state.typedLength - 1)) ? 4 : 1;
     var delay = state.settings.textSpeed * slow + (PUNCTUATION_PAUSE[ch] || 0);
+    // 敲门声按字落在纸上。快进/补全走 completeTyping，不会把剩余动作挤在一起。
+    if (ch === '咚' && state.currentStep.effect === 'knock') {
+      MiaoStage.knock();
+      delay += 105;
+    }
+    // 原稿指定的呼吸点，例如暗号看似忘词，半拍后才把包袱抖出来。
+    var beat = state.currentStep && state.currentStep.beat;
+    if (beat && state.typedLength === beat.after) { delay += beat.ms; }
     state.typeTimer = window.setTimeout(typeTick, delay);
   }
 
@@ -898,6 +934,7 @@
     var silence = track.step.silence;
     if (!silence || !silence.ms) { return; }
 
+    if (track.step.rift) { MiaoStage.squeeze(track.active / silence.ms); }
     if (track.tail) {
       track.tail.classList.toggle('still', track.active >= silence.ms * track.rules.tailStillAt);
     }
@@ -1207,7 +1244,8 @@
     hideEnding();
     send('ending.restart', {});
 
-    if (state.mode === 'standalone') {
+    if (state.webDriven) { beginFromHost({}); }
+    else if (state.mode === 'standalone') {
       startStory();
     }
   }
@@ -1336,8 +1374,10 @@
     if (!state.auto) { return; }
 
     var textLength = state.fullText ? state.fullText.length : 0;
-    var wait = state.settings.autoDelay + textLength * 55;
-    state.autoTimer = window.setTimeout(advance, wait);
+    var wait = Math.max(state.settings.autoDelay + textLength * 55, state.walkUntil - performance.now());
+    state.autoTimer = window.setTimeout(function () {
+      if (state.auto && !state.inSettings && !state.overlay) { advance(); }
+    }, wait);
   }
 
   function cancelAuto() {
@@ -1357,6 +1397,8 @@
 
   function toggleFast() {
     state.fast = !state.fast;
+    if (state.fast) { MiaoSound.reset(state); }
+    else if (state.currentStep) { MiaoSound.enter(state, state.currentStep, true); }
     setControlActive('fast', state.fast);
     showToast(state.fast ? '快进：开（文字瞬间显示）' : '快进：关');
   }
@@ -1785,8 +1827,11 @@
       entry.appendChild(photo);
 
       /* 标注：第几条、哪一场、第几天、什么时候记的。存档里没有场景名的（评审用的假存档），按步骤现找。 */
-      var title = slot.title || lastBefore(slot.stepId, function (step) { return step.type === 'marker' && !step.chapter && step.markerTitle; });
-      var day = lookup(slot.stepId) ? dayAt(slot.stepId) : 0;
+      var savedId = slot.stepId || '';
+      var sameStory = !state.webDriven || (savedId.indexOf('miao:') === 0) === (state.story.storyId === 'miao');
+      var localId = sameStory ? savedId.replace(/^miao:/, '') : '';
+      var title = slot.title || (localId && lastBefore(localId, function (step) { return step.type === 'marker' && !step.chapter && step.markerTitle; }));
+      var day = lookup(localId) ? dayAt(localId) : 0;
 
       var note = document.createElement('div');
       note.className = 'note';
@@ -1875,7 +1920,7 @@
           send('save.request', {});      // 结果由 C# 回 save.done，清单回 save.slots
         } else {
           /* 浏览器里没有 Unity：只在这一页的内存里记一条，没有照片，刷新就没了。 */
-          state.book.slots.unshift({ id: 'local' + Date.now(), stepId: state.currentId, title: state.place.title, time: '', image: '' });
+          state.book.slots.unshift({ id: 'local' + Date.now(), stepId: state.currentId, engine: state.engine ? JSON.stringify(state.engine.state) : null, title: state.place.title, time: '', image: '' });
           state.book.slots.length = Math.min(state.book.slots.length, state.book.max);
           state.book.page = 0;
           renderBook();
@@ -1911,20 +1956,29 @@
     }
   }
 
-  /** 浏览器里（没有 Unity）读一条存档：直接跳到那一步。引擎状态没存，按新的算。 */
+  /** 浏览器里（没有 Unity）读一条存档：恢复剧情位置和选择记录。 */
   function loadLocal(slot) {
     if (!lookup(slot.stepId)) { return; }
 
     resetForLoad();
-    if (state.engine) { state.engine.reset(); }
+    if (state.engine) { state.engine.load(slot.engine ? JSON.parse(slot.engine) : {}); }
     state.expression = lastBefore(slot.stepId, function (step) { return step.expression; }) || 'neutral';
     setDay(dayAt(slot.stepId));
-    goTo(slot.stepId);
+    resetPaper(slot.stepId);
+    placeBefore(slot.stepId);
+    restoreStep(slot.stepId);
   }
 
-  /** 要从另一处接着走了（读档、C# 说从头来）：正开着的都收掉，回看从头记。 */
+  // 读档时直接还原景别，别把刚才的踉跄、闪光等再演一次。
+  function restoreStep(id) {
+    state.restoring = true;
+    try { goTo(id); } finally { state.restoring = false; }
+  }
+
   function resetForLoad() {
+    MiaoSound.reset(state);
     closeOverlay();
+    cancelAuto();
     hideChoices();
     hideEnding();
     stopTyping();
@@ -2072,6 +2126,7 @@
 
   if (window.DeskSettings) {
     DeskSettings.onClose = function () {
+      MiaoSound.refresh();
       send('desk.mode', { mode: 'desk', held: '' });
       document.body.classList.remove('in-settings');
 
@@ -2092,21 +2147,28 @@
    * 新剧本的分支、向量、犹豫判定都在本页的引擎里，所以在 Unity 里也是本页自己遍历剧本，
    * 和浏览器里一样；C# 只负责立绘和存档，靠本页每走一步报一次 story.at。
    */
+  var hostLoad = 0;
   function beginFromHost(payload) {
     state.webDriven = true;
+    document.body.classList.add('room-host');
     state.mode = 'standalone';
     updateHud();
 
     /* 这也是读档的入口：记录页点「回到这里」，C# 回的同样是 story.start。 */
     resetForLoad();
-
-    loadStory().then(function (story) {
+    var token = ++hostLoad;
+    var saved = payload && payload.stepId || '';
+    var legacy = saved && saved.indexOf('miao:') !== 0;
+    var id = saved.replace(/^miao:/, '');
+    (legacy ? loadLegacy() : loadStory()).then(function (story) {
+      if (token !== hostLoad) { return; }
       if (!story || !story.steps || !story.steps.length) { showToast('没有可用的剧本数据'); return; }
 
       prepareStory(story);
       if (state.engine) { state.engine.reset(); }
 
-      var target = (payload && payload.stepId && lookup(payload.stepId)) ? payload.stepId : story.steps[0].id;
+      if (id && !lookup(id)) { showToast('找不到这条存档对应的剧情'); return; }
+      var target = id || story.steps[0].id;
 
       if (state.engine && payload && payload.engine) {
         try { state.engine.load(JSON.parse(payload.engine)); } catch (error) { console.warn('[VN] 存档里的引擎状态读不出来，按新的开始：', error); }
@@ -2118,8 +2180,8 @@
 
       resetPaper(target);
       placeBefore(target);
-      goTo(target);
-    });
+      if (id) { restoreStep(target); } else { goTo(target); }
+    }).catch(function (error) { console.error(error); showToast('剧本加载失败，请检查剧本文件'); });
   }
 
   /** 从某一步往回找，返回第一个 pick(step) 有值的结果。 */
@@ -2137,9 +2199,17 @@
     if (!state.webDriven) { return; }
 
     send('story.at', {
-      stepId: id,
+      stepId: state.story.storyId === 'miao' ? 'miao:' + id : id,
       title: lastBefore(id, function (step) { return step.type === 'marker' && step.markerTitle; }),
-      expression: state.expression || 'neutral',
+      expression: state.currentStep.type === 'end' && state.story.storyId === 'miao' ? 'hidden' : state.expression || 'neutral',
+      room: state.currentStep.room || '',
+      walkSeconds: state.currentStep.walkSeconds || 0,
+      look: state.currentStep.look || '',
+      motion: state.currentStep.motion || '',
+      effect: state.currentStep.effect || '',
+      gesture: state.currentStep.gesture || '',
+      shot: state.currentStep.shot || '',
+      instant: state.fast || MiaoStage.reduced() || !!state.restoring,
       engine: state.engine ? JSON.stringify(state.engine.state) : ''
     });
   }

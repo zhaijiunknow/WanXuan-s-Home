@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   build-story.js —— 把 完整剧本.txt 编译成 WebUI/story.js
+   build-story.js —— 把 喵宇宙剧本/剧本.txt 编译成 WebUI/story.js
    ------------------------------------------------------------
    用法（在工程根目录）：
 
@@ -11,6 +11,7 @@
 
    产物：
      WebUI/story.js          window.VN_STORY        完整剧本
+     WebUI/story.legacy.js   window.VN_LEGACY       《谁的家》旧存档
      WebUI/story.sample.js   window.VN_SAMPLE_STORY 只有序章，story.js 缺失时的兜底
 
    为什么是一个 Node 脚本而不是 Unity 菜单：
@@ -154,7 +155,8 @@ function timeOfDay(sceneLine, fallback) {
 /* ------------------------------------------------------------
    编译
    ------------------------------------------------------------ */
-function compile(text) {
+function compile(text, profile) {
+  var endings = profile ? profile.endings : ENDINGS;
   var lines = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n');
   var steps = [];
   var errors = [];
@@ -230,6 +232,7 @@ function compile(text) {
 
     if (step.type !== 'marker') { sceneMarker = null; }
 
+    if (profile && (step.content || step.type === 'choice')) { profile.stage(step, lineNo); }
     steps.push(step);
     prev = step;
     return step;
@@ -237,7 +240,7 @@ function compile(text) {
 
   function closeEnding() {
     if (!endingKey) { return; }
-    var info = ENDINGS[endingKey];
+    var info = endings[endingKey];
     emit({ type: 'end', endingKey: endingKey, endingTitle: info.title, endingMessage: info.message },
       'end-' + endingKey);
     endingKey = '';
@@ -266,7 +269,7 @@ function compile(text) {
       if (!c.vector) { fail(lineNo, step.nodeId + ' 的选项 ' + c.key + ' 缺【向量】'); }
       if (!c.tag) { fail(lineNo, step.nodeId + ' 的选项 ' + c.key + ' 缺【标签】'); }
     }
-    if (!step.silence) { fail(lineNo, step.nodeId + ' 缺【沉默】'); }
+    if (!step.silence && !(profile && profile.untimed)) { fail(lineNo, step.nodeId + ' 缺【沉默】'); }
   }
 
   function optionOf(step, key) {
@@ -398,7 +401,7 @@ function compile(text) {
     /* ---- 结局分支标题 ---- */
     if ((m = line.match(/^结局分支 ([A-E])：《(.+)》$/))) {
       closeEnding();
-      if (!ENDINGS[m[1]]) { fail(lineNo, '未知的结局：' + m[1]); }
+      if (!endings[m[1]]) { fail(lineNo, '未知的结局：' + m[1]); }
       sceneId = 'ending-' + m[1];
       emit({ type: 'marker', markerTitle: line, chapter: true, endingKey: m[1] }, 'ending-' + m[1]);
       endingKey = m[1];
@@ -542,7 +545,7 @@ function compile(text) {
   if (condStack.length) { errors.push('有 ' + condStack.length + ' 个【若】没有【若结束】'); }
   if (paperOpen) { errors.push('有一期【日报】没有【日报结束】'); }
 
-  validate(steps, definedTags, errors);
+  validate(steps, definedTags, errors, profile);
 
   return { steps: steps, errors: errors, papers: papers };
 }
@@ -550,7 +553,7 @@ function compile(text) {
 /* ------------------------------------------------------------
    校验：编出来的图必须是通的
    ------------------------------------------------------------ */
-function validate(steps, definedTags, errors) {
+function validate(steps, definedTags, errors, profile) {
   var byId = {};
   var i;
 
@@ -573,7 +576,7 @@ function validate(steps, definedTags, errors) {
         break;
 
       case 'judge':
-        Object.keys(ENDINGS).forEach(function (key) { need(step, 'ending-' + key, 'ending-' + key); });
+        Object.keys(profile ? profile.endings : ENDINGS).forEach(function (key) { need(step, 'ending-' + key, 'ending-' + key); });
         break;
 
       case 'dispatch':
@@ -610,7 +613,8 @@ function validate(steps, definedTags, errors) {
     }
   }
 
-  [RULES.tags.lock, RULES.tags.pet].concat(RULES.tags.home).forEach(function (tag) {
+  var required = profile ? profile.requiredTags : [RULES.tags.lock, RULES.tags.pet].concat(RULES.tags.home);
+  required.forEach(function (tag) {
     if (!definedTags[tag]) { errors.push('结局规则用到的标签「' + tag + '」在剧本里不存在'); }
   });
 }
@@ -716,21 +720,17 @@ function main() {
     return;
   }
 
-  var note = '由 WebUI/tools/build-story.js 从 新剧本.txt 生成，不要手改。';
-
-  fs.writeFileSync(OUT, render('VN_STORY', note, {
-    version: 2, storyId: STORY_ID, storyTitle: STORY_TITLE, rules: RULES, papers: result.papers, steps: steps
-  }));
-
-  fs.writeFileSync(OUT_SAMPLE, render('VN_SAMPLE_STORY', note + ' 只有序章，story.js 缺失时兜底用。', {
-    version: 2, storyId: STORY_ID + '_sample', storyTitle: STORY_TITLE, isSample: true,
-    rules: RULES, papers: result.papers, steps: buildSample(steps)
-  }));
-
-  console.log('已生成 ' + path.relative(ROOT, OUT) + '：' + steps.length + ' 步');
-  console.log('  ' + Object.keys(count).sort().map(function (type) {
-    return type + ' ' + count[type];
-  }).join(' / '));
+  var mainStory = require('./miao-story.js')(compile, RULES);
+  var note = '由 WebUI/tools/build-story.js 从 喵宇宙剧本/剧本.txt 生成，不要手改。';
+  fs.writeFileSync(path.join(ROOT, 'WebUI', 'story.legacy.js'), render('VN_LEGACY',
+    '由新剧本.txt 生成，只用于兼容《谁的家》存档，不要手改。', {
+      version: 2, storyId: STORY_ID, storyTitle: STORY_TITLE, rules: RULES, papers: result.papers, steps: steps
+    }));
+  fs.writeFileSync(OUT, render('VN_STORY', note, mainStory));
+  fs.writeFileSync(OUT_SAMPLE, render('VN_SAMPLE_STORY', note + ' 仅序章。', Object.assign({}, mainStory, {
+    isSample: true, steps: buildSample(mainStory.steps)
+  })));
+  console.log('已生成《喵宇宙》主线 ' + mainStory.steps.length + ' 步，另保留旧版 ' + steps.length + ' 步。');
 }
 
 if (require.main === module) {

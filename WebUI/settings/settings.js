@@ -1030,7 +1030,7 @@
     if (api.onClose) { api.onClose(reason); }
   }
 
-  var api = { open: open, close: close, isOpen: function () { return isOpen; }, onClose: null };
+  var api = { saved: function () { return copy(saved); }, open: open, close: close, isOpen: function () { return isOpen; }, onClose: null };
   window.DeskSettings = api;
 
   /* ---------- 输入 ---------- */

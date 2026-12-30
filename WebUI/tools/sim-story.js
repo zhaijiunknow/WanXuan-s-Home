@@ -24,10 +24,10 @@ var vm = require('vm');
 var WEBUI = path.resolve(__dirname, '..');
 var VNEngine = require(path.join(WEBUI, 'engine.js'));
 
-function loadStory() {
+function loadStory(legacy) {
   var sandbox = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(WEBUI, 'story.js'), 'utf8'), sandbox);
-  return sandbox.window.VN_STORY;
+  vm.runInNewContext(fs.readFileSync(path.join(WEBUI, legacy ? 'story.legacy.js' : 'story.js'), 'utf8'), sandbox);
+  return legacy ? sandbox.window.VN_LEGACY : sandbox.window.VN_STORY;
 }
 
 /**
@@ -125,8 +125,138 @@ var CASES = [
   }
 ];
 
+function checkMain() {
+  const story = loadStory(false);
+  const assert = require('node:assert/strict');
+  assert.equal(story.storyId, 'miao');
+  const Fx = require('../fx-text.js');
+  const charsAt = line => Fx.parse(story.steps.find(s => s.line === line && s.content).content).chars;
+  const marked = (line, effect) => charsAt(line).filter(c => c.fx.includes(effect)).map(c => c.ch).join('');
+  assert.equal(marked(362, 'gold'), '我想不出来');
+  assert.equal(marked(879, 'gold'), '起来');
+  assert.equal(marked(363, 'stamp'), '一左一右');
+  assert.equal(marked(880, 'stamp'), marked(363, 'stamp'));
+  assert(charsAt(908).every(c => c.slow));
+  assert.equal(marked(908, 'glint'), '回家了');
+  const nodes = story.steps.filter(s => s.type === 'choice');
+  const heroine = s => ['林悠怡', '陌生猫娘'].includes(s.speaker);
+  const playable = story.steps.filter(s => ['choice','dialogue','narration'].includes(s.type));
+  assert(playable.every(s => s.room && s.look), '读档落点缺少房间或造型');
+  assert(story.steps.filter(s => s.type === 'end').every(s => s.room));
+  assert(playable.filter(s => s.room === 'perfect').every(s => !s.motion && s.look === 'yui-lolita'));
+  assert.deepEqual([...new Set(playable.map(s => s.look))].sort(), ['yui-lolita','yui-origin','yui-sister']);
+  const asset = file => fs.readFileSync(path.resolve(WEBUI,'../Assets',file), 'utf8');
+  const scored = story.steps.filter(s => ['choice','dialogue','narration','end'].includes(s.type));
+  const tracks = new Set();
+  for (const s of scored) {
+    assert.equal(typeof s.music, 'string', s.id);
+    if (s.musicGain != null) assert(s.music && s.musicGain > 0 && s.musicGain <= 1, s.id);
+    if (s.music) tracks.add(s.music);
+  }
+  assert.equal(tracks.size, 8);
+  for (const name of tracks) {
+    const file = path.resolve(WEBUI, '../Assets/Resources/MiaoMusic', name + '.ogg');
+    assert.equal(fs.readFileSync(file).toString('ascii', 0, 4), 'OggS', name);
+    assert(fs.existsSync(file + '.meta'), name);
+  }
+  for (const line of [588,592,596,879,880,1156]) assert.equal(scored.find(s => s.line === line).music, '', line);
+  for (const key of 'ABCD') {
+    const last = scored.findIndex(s => s.id === 'end-' + key);
+    assert.equal(scored[last].music, scored[last-1].music, key);
+  }
+  const effects = new Set(['rain','left','right','knock0','knock1','knock2']);
+  for (const s of playable) {
+    for (const cue of s.sounds || []) {
+      assert(cue.at >= 1 && cue.at <= Fx.plain(s.content).length, s.id);
+      effects.add(cue.name);
+    }
+  }
+  for (const name of effects) {
+    const file = path.resolve(WEBUI, '../Assets/Resources/MiaoSfx', name + '.wav');
+    const wav = fs.readFileSync(file);
+    assert(wav.length > 44 && wav.toString('ascii', 8, 12) === 'WAVE', name);
+    assert(fs.existsSync(file + '.meta'), name);
+  }
+  assert.equal(playable.find(s => s.line === 363).sounds[0].name, 'ears');
+  assert.equal(playable.find(s => s.line === 880).sounds[0].name, 'ears');
+  const bank = asset('Resources/MiaoMotionBank.asset');
+  const bound = file => bank.includes(asset(file + '.meta').match(/guid: (\w+)/)[1]);
+  for (const look of ['yui-origin','yui-lolita']) assert(bound(`Live2D/Yui/${look}/${look}.prefab`), look);
+  for (const motion of new Set(playable.map(s => s.motion).filter(Boolean))) {
+    const file = `Live2D/Yui/yui-sister/${motion}.motion3.json`;
+    assert(bound(file), `动作库缺少 ${motion}`);
+    const {Meta, Curves} = JSON.parse(asset(file));
+    assert(Meta.Duration > 0 && Curves.length === Meta.CurveCount, motion);
+    for (const {Segments} of Curves) {
+      let i = 2;
+      while (i < Segments.length) i += [3,7,3,3][Segments[i]];
+      assert.equal(i, Segments.length, `动作曲线损坏 ${motion}`);
+    }
+  }
+  const walks = playable.filter(s => s.walkSeconds);
+  assert.deepEqual(Array.from(walks, s => [s.line, s.room]), [[20,'door'],[1005,'sunny-door'],[1057,'morning-door'],[1060,'morning-door']]);
+  assert(walks.slice(1).every(s => s.walkSeconds > walks[0].walkSeconds && s.expression === 'hidden' && s.gesture === 'duck'));
+  for (const key of ['A','B']) {
+    assert.equal(story.steps.find(s => s.id === 'end-' + key).room, key === 'A' ? 'sunny-door' : 'morning-door');
+  }
+  assert.equal(playable.find(s => s.line === 562).room, 'rain');
+  assert.equal(playable.find(s => s.line === 592).motion, 'sad2');
+  assert.equal(nodes.length, 8);
+  assert.equal(story.steps.filter(heroine).length, 109);
+  assert(story.steps.every(s => !('voice' in s || 'voiceMs' in s || 'hasBL' in s)));
+  assert.deepEqual(Array.from(nodes.filter(s => s.silence), s => s.silence.ms), [12000,18000]);
+  assert(nodes.every(s => s.line && s.light === (s.line >= 668 ? 'dream' : s.background === 'night' ? 'night' : undefined)));
+  const seen = {};
+  const counts = {};
+  function run(keys, elapsedMs, visited = seen) {
+    let i = 0;
+    const result = walk(story, step => {
+      const key = keys[i++];
+      if (key === '-') return {timedOut:true,elapsedMs:step.silence.ms};
+      return { key, elapsedMs, dwell:elapsedMs > 8000 ? {B:2600, C:2300} : {} };
+    }, visited);
+    counts[result.ending] = (counts[result.ending] || 0) + 1;
+    return result;
+  }
+  for (const [keys,ending] of Object.entries({AACBAAAA:'A', AACCAAAA:'B', AACBACAA:'B', AACCACAA:'C', AACBAABA:'C', AACBAAAB:'D', 'AACBAAA-':'D'})) {
+    const visited = {};
+    const result = run(keys, 1600, visited);
+    assert.equal(result.ending, ending, keys);
+    if (keys === 'AACBAAAA') {
+      const route = Object.keys(visited).map(id => result.engine.lookup(id));
+      assert.equal(route.filter(heroine).length, 78);
+      const payoff = route.filter(s => s.line >= 878 && s.line <= 881);
+      assert.deepEqual(payoff.map(s => s.line), [878, 879, 880, 881, 881]);
+      assert.equal(payoff[1].beat.ms, 380);
+      assert.equal(payoff[4].speaker, '林悠怡');
+      assert.equal(payoff[4].expression, 'smile');
+      assert.equal(payoff[4].gesture, 'laugh');
+      assert.equal(payoff[2].gesture, 'tilt');
+      const setup = route.find(s => s.line === 363);
+      assert.equal(setup.gesture, payoff[2].gesture);
+      assert.equal(setup.shot, 'close');
+      assert.equal(payoff[2].shot, setup.shot);
+      assert(!setup.motion && !payoff[2].motion && !payoff[3].motion);
+      assert.equal(payoff[4].motion, 'happy1');
+      assert.equal(route.filter(s => s.effect === 'knock').length, 3);
+      assert.equal(route.filter(s => s.effect === 'breakout').length, 1);
+    }
+  }
+  function all(keys) {
+    const step = nodes[keys.length];
+    if (!step) { run(keys, 1600); run(keys, 4500); run(keys, 9300); return; }
+    step.choices.forEach(c => all(keys + c.key));
+    if (step.silence) all(keys + '-');
+  }
+  all('');
+  assert.deepEqual(Array.from(story.steps.filter(s => !seen[s.id]), s => s.id), []);
+  console.log('《喵宇宙》全部选项组合（含超时、快选及犹豫），结局', counts,
+    '覆盖 ' + story.steps.length + ' 步，' + story.steps.filter(heroine).length + ' 句女主对白。');
+}
+
 function main() {
-  var story = loadStory();
+  checkMain();
+  var story = loadStory(true);
   var failed = 0;
 
   console.log('剧本：' + story.storyTitle + '，' + story.steps.length + ' 步\n');

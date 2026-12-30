@@ -16,6 +16,7 @@
 <!-- 游戏进行中的界面：对话的那条纸、索引贴、日历、便签选项、回看、记录（翻开的笔记本）。
      要排在 style.css 后面。 -->
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="miao-stage.css">
 
 <!-- Animus 归档系统（暂停菜单）。和主菜单页共用同一套，
      所以它的样式与脚本都在 animus/ 下，不在本目录。 -->
@@ -33,6 +34,23 @@
   <!-- 1. 背景层。默认隐藏：MainRoom 里真实背景是 3D 房间，这一层只是浏览器预览用的
        CSS 假背景（用来判断文字对比度），由控制条的「背景」按钮切换。 -->
   <div id="backdrop" class="backdrop-day hidden"></div>
+
+  <div id="miao-light" aria-hidden="true">
+    <div class="wash night"></div><div class="wash dream"></div><div class="wash dawn"></div>
+    <div class="rain"></div><div class="lamp"><i></i></div>
+    <div class="rift">
+      <svg viewBox="0 0 1920 1080" fill="none" stroke-linejoin="round">
+        <g stroke="#8bd1ec" stroke-width="5"><g id="tear-lines">
+          <path d="M248 -10 339 120 310 138 462 278 408 275 533 459 496 505 584 594 552 610 643 736 528 849 571 880 460 1090"/>
+          <path d="M1677 -10 1532 198 1554 211 1420 331 1487 315 1360 473 1381 500 1316 567 1392 706 1340 695 1476 853 1408 860 1510 1090"/>
+          <path d="M462 278 333 227 306 245 160 170 M496 505 398 539 320 525 236 584 M1420 331 1437 217 1405 200 1396 110 M1392 706 1523 745 1572 709 1712 734" stroke-width="2"/>
+          <path d="M339 120 396 112 475 34 M398 539 343 614 265 651 M533 459 512 393 548 334 M1476 853 1600 835 1631 791 M1532 198 1645 156 1753 184 M1360 473 1529 449 1582 376" stroke-width="1.4"/>
+        </g></g>
+        <use href="#tear-lines" stroke="#fffdf1" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="chips"></div><div class="glint"></div>
+  </div>
 
   <!-- 2. 角色位。Live2D 由 Unity 渲染，这里只是浏览器预览时的站位参考。
        默认隐藏（连 HTML 上就带 hidden，避免 JS 执行前闪一下），由控制条的「参考层」按钮切换。 -->
@@ -139,6 +157,16 @@
     <div id="ending-card">
       <!-- 柱子和刻痕：三道一直在，第四道只有《空房子》结局才显示（见 style.css）。 -->
       <div id="ending-ornament"><i></i><i></i><i></i><i></i></div>
+      <div id="miao-report" aria-hidden="true">
+        <span class="report-head">占领战报</span><span class="report-no"></span>
+        <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <g class="home"><path d="M44 127Q26 106 41 77L38 22Q38 16 47 21L88 49Q112 42 144 48L188 16Q196 12 195 24L194 80Q206 103 189 126M66 95Q76 78 88 95M145 94Q158 78 167 94M106 101Q112 112 117 100Q123 112 130 101M17 90L48 99M12 114L43 111M186 98L218 85M191 110L229 112M9 131H50M93 131H143M186 131H230M49 132C52 109 94 115 93 131C92 152 49 155 49 132ZM143 131C147 112 185 114 186 131C186 151 140 151 143 131Z"/><path class="ink" d="M69 110l-6 6m17-6-5 6m82-6-6 6m17-6-5 6"/></g>
+          <g class="return"><path d="M146 63Q231 20 224 53T81 138Q3 162 15 128Q22 113 75 80" stroke-dasharray="6 12"/><path class="ink" d="M116 14Q123 83 177 84Q123 91 117 160Q108 92 58 86Q110 80 116 14Z"/><path d="M52 27v29M38 42h28m111 78v30m-15-15h30"/></g>
+          <g class="perfect"><path d="M46 79Q46 131 89 137H144Q182 131 182 79ZM182 83C235 66 217 122 168 120M22 138Q119 162 215 138M94 20C65 41 118 43 89 62M135 20C106 41 159 43 130 62"/></g>
+          <g class="sleep"><path d="M52 121C5 119 16 65 61 73C58 19 147 6 158 64C218 44 233 121 180 121Z"/><path d="M80 150h54m20 0h12" stroke-dasharray="7 10"/></g>
+        </svg>
+        <span class="report-note"></span>
+      </div>
       <h1 id="ending-title"></h1>
       <p id="ending-message"></p>
       <button id="ending-restart" type="button">重新开始</button>
@@ -204,7 +232,7 @@
 <script src="animus/memory-module.js"></script>
 
 <!-- 样本剧本：只有序章，story.js 缺失时兜底用。
-     完整数据和这份样本都由 node WebUI/tools/build-story.js 从 完整剧本.txt 生成，
+     完整数据和这份样本都由 node WebUI/tools/build-story.js 从 喵宇宙剧本/剧本.txt 生成，
      app.js 优先加载 story.js，找不到才退回样本。 -->
 <script src="story.sample.js"></script>
 
@@ -219,6 +247,8 @@
 <script src="settings/settings.js"></script>
 
 <script src="engine.js"></script>
+<script src="miao-stage.js"></script>
+<script src="miao-sound.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

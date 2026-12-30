@@ -1,0 +1,2073 @@
+[
+  {
+    "line": 30,
+    "text": "嘘——！别开！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "陌生猫娘",
+    "emotion": "惊急耳语",
+    "intensity": 4,
+    "file": "wav/L0030.wav",
+    "seconds": 1.61,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "嘘——别开！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。近距离急促的气声耳语，怕门外的人听见。嘘拖一点，别开两个字贴着耳朵压低、说得很快。"
+    }
+  },
+  {
+    "line": 35,
+    "text": "没时间解释了！外面是冲我来的！你现在把门一开，你也会被一起扣走！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "陌生猫娘",
+    "emotion": "慌中护人",
+    "intensity": 4,
+    "file": "wav/L0035.wav",
+    "seconds": 5.48,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "没时间解释了！外面是冲我来的！你现在把门一开，你也会被一起扣走！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。压着声音，像怕被门外的人听见，急得一口气赶着说。最后提醒对方也会被抓，咬字清楚，收住音量。"
+    }
+  },
+  {
+    "line": 93,
+    "text": "咳！刚才那是战略性隐蔽，不算露怯。算你通过入伙考核了，人类！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "狼狈找补",
+    "intensity": 3,
+    "file": "wav/L0093.wav",
+    "seconds": 6.935,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳！刚才那是战略性隐蔽，不算露怯。算你通过入伙考核了，人类！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。清一下嗓，装出一本正经的低音。露怯两字跑快，停半拍，再抬下巴封赏他。"
+    }
+  },
+  {
+    "line": 94,
+    "text": "听好了——本侵略者名叫林悠怡，从隔壁的喵宇宙降临至此，唯一的目标就是占领你们这个世界！世界征服哒！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "盛大亮相",
+    "intensity": 5,
+    "file": "wav/L0094.wav",
+    "seconds": 9.68,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "听好了——本侵略者名叫林悠怡，从隔壁的喵宇宙降临至此，唯一的目标就是占领你们这个世界！世界征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像踩在椅子上向全城宣布，名字逐字亮出来。目标越说越快，最后换气喊出口号，哒短而亮。"
+    }
+  },
+  {
+    "line": 99,
+    "text": "世界征服哒！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "加倍认真",
+    "intensity": 4,
+    "file": "wav/L0099.wav",
+    "seconds": 1.74,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "世界征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。认真又得意地抢答，一口气快速说完五个字，哒清脆短促，立刻收声，不拖腔。"
+    }
+  },
+  {
+    "line": 101,
+    "text": "顺着你那块亮个不停的破屏幕挤进来的呗！这是本侵略者的喵能力！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "得意卖弄",
+    "intensity": 3,
+    "file": "wav/L0101.wav",
+    "seconds": 6.555,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "顺着你那块亮个不停的破屏幕挤进来的呗！这是本侵略者的喵能力！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。随口嫌弃他的屏幕，挤字带一点费劲的劲头。呗后稍停，炫耀地扬起后半句。"
+    }
+  },
+  {
+    "line": 103,
+    "text": "那当然是真的不能再真的！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "急于自证",
+    "intensity": 3,
+    "file": "wav/L0103.wav",
+    "seconds": 2.655,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "那当然是真的不能再真的！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。立刻抢答，前一个真的说重，后一个更快更高，气鼓鼓收住。"
+    }
+  },
+  {
+    "line": 107,
+    "text": "行了，少废话，懒得跟你科普一堆听不懂的规矩，你就记住两条：第一，记住很重要。第二，刚才你帮了我——从现在起，你就是本侵略者占领世界的头号共犯，简称宿主！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "强行任命",
+    "intensity": 3,
+    "file": "wav/L0107.wav",
+    "seconds": 17.995,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "行了，少废话，懒得跟你科普一堆听不懂的规矩，你就记住两条：第一，记住很重要。第二，刚才你帮了我——从现在起，你就是本侵略者占领世界的头号共犯，简称宿主！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头不耐烦地赶话。第一条忽然放慢，说清后停一下。第二条越讲越得意，简称后郑重落两个字。"
+    }
+  },
+  {
+    "line": 113,
+    "text": "百分之……零点零零零一！四舍五入，已经快大功告成了！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "心虚吹牛",
+    "intensity": 3,
+    "file": "wav/L0113.wav",
+    "seconds": 6.275,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "百分之……零点零零零一！四舍五入，已经快大功告成了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。百分之后卡半拍，零点零零零一每个零都读清。立刻提亮嗓音，理直气壮地下结论。"
+    }
+  },
+  {
+    "line": 121,
+    "text": "作战必须有战报！这是本侵略者登陆首日的《占领战报》，你是宿主，赶紧替我记上第一条战果！",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "兴冲冲派活",
+    "intensity": 4,
+    "file": "wav/L0121.wav",
+    "seconds": 8.38,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "作战必须有战报！这是本侵略者登陆首日的《占领战报》，你是宿主，赶紧替我记上第一条战果！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像拍桌定规矩，战报名念得郑重。叫到宿主时突然转近，末尾催得又快又亮。"
+    }
+  },
+  {
+    "line": 135,
+    "text": "哇！宿主你挺上道嘛！“精锐侦察部队”这词用得太有水平了！",
+    "chapter": "序章",
+    "branch": "N2A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "意外惊喜",
+    "intensity": 4,
+    "file": "wav/L0135.wav",
+    "seconds": 7.77,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哇！宿主你挺上道嘛！“精锐侦察部队”这词用得太有水平了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。哇脱口而出，停一下欣赏纸上的字。一字一顿念出称号，再笑着一口气夸完。"
+    }
+  },
+  {
+    "line": 137,
+    "text": "咳，那叫战术迂回！今天这一笔算大功——玄关征服哒！",
+    "chapter": "序章",
+    "branch": "N2A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "顺坡邀功",
+    "intensity": 3,
+    "file": "wav/L0137.wav",
+    "seconds": 6.77,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳，那叫战术迂回！今天这一笔算大功——玄关征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。短咳后板起脸纠正他。大功后留一拍，得意地把小小的玄关喊出大胜的气势。"
+    }
+  },
+  {
+    "line": 144,
+    "text": "大胆！居然敢违抗本侵略者的命令！……写就写，谁稀罕你写啊！",
+    "chapter": "序章",
+    "branch": "N2B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "赌气逞强",
+    "intensity": 3,
+    "file": "wav/L0144.wav",
+    "seconds": 7.065,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "大胆！居然敢违抗本侵略者的命令！……写就写，谁稀罕你写啊！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。前两句摆官威，等了一下没等来回应。突然泄气，加快语速，小声嘟囔收尾。"
+    }
+  },
+  {
+    "line": 148,
+    "text": "胡说！这叫喵宇宙加密字体！平时只看别人写，自己拿笔不顺手怎么了！……哼，算了，反正今天已经成功在宿主家扎营了——客厅征服哒！",
+    "chapter": "序章",
+    "branch": "N2B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "越描越黑",
+    "intensity": 4,
+    "file": "wav/L0148.wav",
+    "seconds": 13.58,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "胡说！这叫喵宇宙加密字体！平时只看别人写，自己拿笔不顺手怎么了！……哼，算了，反正今天已经成功在宿主家扎营了——客厅征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。立刻顶回去，辩解越说越急。哼后停一拍，突然想到好消息，恢复响亮口号。"
+    }
+  },
+  {
+    "line": 155,
+    "text": "……嗯！写得很有气势！一看就是高级机密暗语！",
+    "chapter": "序章",
+    "branch": "N2C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "装懂鉴赏",
+    "intensity": 2,
+    "file": "wav/L0155.wav",
+    "seconds": 5.755,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……嗯！写得很有气势！一看就是高级机密暗语！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先端详一拍再郑重点头，前半句试着夸，后半句像终于想好说辞，笃定落下。"
+    }
+  },
+  {
+    "line": 157,
+    "text": "当、当然看得懂！这第一句不就是夸本侵略者英明神武嘛！",
+    "chapter": "序章",
+    "branch": "N2C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "被问住",
+    "intensity": 3,
+    "file": "wav/L0157.wav",
+    "seconds": 6.14,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "当、当然看得懂！这第一句不就是夸本侵略者英明神武嘛！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头只磕巴一次，随后加速抢救。夸自己的四个字慢慢放大，嘛轻轻上挑试探。"
+    }
+  },
+  {
+    "line": 159,
+    "text": "行了，机密战报归档完毕——洋文征服哒！",
+    "chapter": "序章",
+    "branch": "N2C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "匆匆结案",
+    "intensity": 3,
+    "file": "wav/L0159.wav",
+    "seconds": 3.61,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "行了，机密战报归档完毕——洋文征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像合上本子一般一口气说完前句，短停，赶在他追问前利落喊完口号。"
+    }
+  },
+  {
+    "line": 168,
+    "text": "……总算也有个家了。晚安啦，宿主。",
+    "chapter": "序章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "困倦安心",
+    "intensity": 1,
+    "file": "wav/L0168.wav",
+    "seconds": 5.485,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……总算也有个家了。晚安啦，宿主。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。困了快睡着，前半句是很轻的自言自语。发现他还在听，含着一点笑道晚安，声音软下来。"
+    }
+  },
+  {
+    "line": 180,
+    "text": "起床起床起床！敌方部队已经在楼下集结，宿主再赖床五分钟，今天的通勤防线就要全面失守了！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "清晨拉警报",
+    "intensity": 4,
+    "file": "wav/L0180.wav",
+    "seconds": 7.91,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "起床起床起床！敌方部队已经在楼下集结，宿主再赖床五分钟，今天的通勤防线就要全面失守了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。三声起床由远到近，越叫越快。中间像报军情，报到时间时加重，尾句干净落下。"
+    }
+  },
+  {
+    "line": 185,
+    "text": "从阳台角落缴获的战略武器！别废话，刷牙洗脸限定三分钟。本侵略者已经替你制定好了《今日占领纲要》！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "神气指挥",
+    "intensity": 3,
+    "file": "wav/L0185.wav",
+    "seconds": 11.105,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "从阳台角落缴获的战略武器！别废话，刷牙洗脸限定三分钟。本侵略者已经替你制定好了《今日占领纲要》！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先炫耀手里的武器，顿一下，切成短促命令。最后把纲要的名字念得有模有样。"
+    }
+  },
+  {
+    "line": 194,
+    "text": "昨晚我翻垃圾桶边上的快递单……咳，我是说，敌后侦察是我军的传统艺能！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "说漏了嘴",
+    "intensity": 3,
+    "file": "wav/L0194.wav",
+    "seconds": 8.865,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "昨晚我翻垃圾桶边上的快递单……咳，我是说，敌后侦察是我军的传统艺能！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。前半段不假思索往外倒，到快递单戛然而止。干咳一次，重新摆出公事公办的腔调。"
+    }
+  },
+  {
+    "line": 198,
+    "text": "怎么样？有本侵略者坐镇，你这乱七八糟的据点是不是瞬间正规起来了？",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "等着被夸",
+    "intensity": 3,
+    "file": "wav/L0198.wav",
+    "seconds": 7.895,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "怎么样？有本侵略者坐镇，你这乱七八糟的据点是不是瞬间正规起来了？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。第一问轻快，等半拍才往下说。嫌弃据点时带笑，结尾上扬，把话递给对方。"
+    }
+  },
+  {
+    "line": 213,
+    "text": "哼，就是那帮爱装物业、爱装修宽带的家伙！整天拿着破仪器满街乱转，把我当成什么“病毒”，我的目标可是世界征服哒！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "不服气",
+    "intensity": 4,
+    "file": "wav/L0213.wav",
+    "seconds": 12.71,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哼，就是那帮爱装物业、爱装修宽带的家伙！整天拿着破仪器满街乱转，把我当成什么“病毒”，我的目标可是世界征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先不屑地数落，提到病毒时嫌恶地咬字，短停。用更亮的口号把不快压回去。"
+    }
+  },
+  {
+    "line": 215,
+    "text": "瞎说！那是对策室的抹黑！本侵略者吃你两片吐司那叫征收军粮，不是投喂！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "当场纠正",
+    "intensity": 4,
+    "file": "wav/L0215.wav",
+    "seconds": 8.94,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "瞎说！那是对策室的抹黑！本侵略者吃你两片吐司那叫征收军粮，不是投喂！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头急切抢白，中段一本正经给吃吐司定性。不是后稍顿，投喂两字咬得很清楚。"
+    }
+  },
+  {
+    "line": 219,
+    "text": "反正你别理那张破纸。你要是敢按上面的电话把我卖了，我就……我就把你浏览器收藏夹发给你妈妈！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "装狠求保证",
+    "intensity": 3,
+    "file": "wav/L0219.wav",
+    "seconds": 8.475,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "反正你别理那张破纸。你要是敢按上面的电话把我卖了，我就……我就把你浏览器收藏夹发给你妈妈！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头像满不在乎，说到卖了突然紧张。第一个我就悬住，想好后把荒唐威胁飞快甩出来。"
+    }
+  },
+  {
+    "line": 221,
+    "text": "别想蒙混过关！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "紧追不放",
+    "intensity": 3,
+    "file": "wav/L0221.wav",
+    "seconds": 1.595,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "别想蒙混过关！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。短促接住对方的话，前重后轻，说完马上停，等他回答。"
+    }
+  },
+  {
+    "line": 232,
+    "text": "宿主别进来！你家地板底下藏着现世武装无人侦察机！还会自己掉头躲本侵略者的劈砍！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "真心护短",
+    "intensity": 5,
+    "file": "wav/L0232.wav",
+    "seconds": 6.86,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "宿主别进来！你家地板底下藏着现世武装无人侦察机！还会自己掉头躲本侵略者的劈砍！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先隔着房间急喊，急吸气再报敌情。机器的长名字一气说清，最后又怕又气地告状。"
+    }
+  },
+  {
+    "line": 236,
+    "text": "大胆！居然敢抢本侵略者的军粮！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "护食炸毛",
+    "intensity": 4,
+    "file": "wav/L0236.wav",
+    "seconds": 3.14,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "大胆！居然敢抢本侵略者的军粮！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。一声断喝，停一下才发现损失，抢字突然拔高，后半句又急又委屈。"
+    }
+  },
+  {
+    "line": 243,
+    "text": "咳！敌方装甲单位已彻底瘫痪。装甲征服哒！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "借功摆谱",
+    "intensity": 3,
+    "file": "wav/L0243.wav",
+    "seconds": 6.385,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳！敌方装甲单位已彻底瘫痪。装甲征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。清嗓找回威风，压低声线慢条斯理汇报。停一拍，轻快地补胜利口号。"
+    }
+  },
+  {
+    "line": 253,
+    "text": "哇啊！它诈尸了！宿主你快关了它！本侵略者不打持久战！",
+    "chapter": "第一章",
+    "branch": "N3A",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "惊跳求援",
+    "intensity": 5,
+    "file": "wav/L0253.wav",
+    "seconds": 6.13,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哇啊！它诈尸了！宿主你快关了它！本侵略者不打持久战！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头真的被吓一跳，接着一口气喊人。求救后急换气，末句压低加速，硬给自己找台阶。"
+    }
+  },
+  {
+    "line": 261,
+    "text": "……高，高科技哦。",
+    "chapter": "第一章",
+    "branch": "N3B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "尴尬折服",
+    "intensity": 2,
+    "file": "wav/L0261.wav",
+    "seconds": 2.015,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……高，高科技哦。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。空一拍，重复的第一个高短短卡住，第二次才说完整，哦往下落，越来越小声。"
+    }
+  },
+  {
+    "line": 269,
+    "text": "不许记！那段给我从脑子里删掉！记忆覆盖！记忆覆盖！",
+    "chapter": "第一章",
+    "branch": "N3C",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "羞急灭证",
+    "intensity": 4,
+    "file": "wav/L0269.wav",
+    "seconds": 5.38,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "不许记！那段给我从脑子里删掉！记忆覆盖！记忆覆盖！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头冲口而出，中段又快又急。两声记忆覆盖之间不换气，第二次更近更慌。"
+    }
+  },
+  {
+    "line": 280,
+    "text": "那边不用扫地，街道亮得跟玻璃似的，大家都……",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "随口怀乡",
+    "intensity": 2,
+    "file": "wav/L0280.wav",
+    "seconds": 5.29,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "那边不用扫地，街道亮得跟玻璃似的，大家都……",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像闲聊一样轻松描述街道，玻璃带点怀念。说到大家都突然失去下文，让气悬着。"
+    }
+  },
+  {
+    "line": 288,
+    "text": "……奇怪。",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "怔住",
+    "intensity": 1,
+    "file": "wav/L0288.wav",
+    "seconds": 1.63,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……奇怪。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。等一拍才低声自语，两个字放慢，尾音往下落，不向人发问。"
+    }
+  },
+  {
+    "line": 289,
+    "text": "隔壁那个喜欢把尾巴编成麻花的家伙，叫什么来着？",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "费力回想",
+    "intensity": 2,
+    "file": "wav/L0289.wav",
+    "seconds": 5.645,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "隔壁那个喜欢把尾巴编成麻花的家伙，叫什么来着？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。前面努力描摹熟悉的小动作，麻花后迟疑一下。问句轻得像在问自己。"
+    }
+  },
+  {
+    "line": 294,
+    "text": "咳！老家太远，信号不好，记不清很正常！少打听军事机密！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "慌忙封口",
+    "intensity": 3,
+    "file": "wav/L0294.wav",
+    "seconds": 6.145,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳！老家太远，信号不好，记不清很正常！少打听军事机密！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。短咳打断思绪，迅速编个轻快的借口。正常后不等回应，虚张声势把话题关掉。"
+    }
+  },
+  {
+    "line": 305,
+    "text": "宿主，你的后勤实在太惨不忍睹了！本侵略者花了一下午替你重编了队列。那只少了一只的灰袜子涉嫌逃兵，已经被发配去阳台晾衣架示众了。",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "认真管家",
+    "intensity": 3,
+    "file": "wav/L0305.wav",
+    "seconds": 13.625,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "宿主，你的后勤实在太惨不忍睹了！本侵略者花了一下午替你重编了队列。那只少了一只的灰袜子涉嫌逃兵，已经被发配去阳台晾衣架示众了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先嫌弃再邀功，重编了队列后换气。一本正经宣判袜子的罪名，晾衣架几个字放慢，别自己先笑。"
+    }
+  },
+  {
+    "line": 307,
+    "text": "什么话！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "佯怒反击",
+    "intensity": 3,
+    "file": "wav/L0307.wav",
+    "seconds": 0.805,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "什么话！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像突然转头回嘴，短而挑高，话字立即截住。"
+    }
+  },
+  {
+    "line": 311,
+    "text": "而且接下来是军费审计！宿主，你前天中午花三十八块买了什么？这笔军费去向不明！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "审计盘问",
+    "intensity": 3,
+    "file": "wav/L0311.wav",
+    "seconds": 8.185,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "而且接下来是军费审计！宿主，你前天中午花三十八块买了什么？这笔军费去向不明！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。转换话题时精神一振，金额念得特别清楚，问完稍等，再板起脸宣告账有问题。"
+    }
+  },
+  {
+    "line": 329,
+    "text": "咳！别管外头的破杂音！连自己吃过什么都记不住，现世人类的内存也太小了吧！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "故意吵闹",
+    "intensity": 4,
+    "file": "wav/L0329.wav",
+    "seconds": 8.18,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳！别管外头的破杂音！连自己吃过什么都记不住，现世人类的内存也太小了吧！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。急着把人叫回来，开头比平时响。后半段转成平常的挖苦，笑声里留一点紧张。"
+    }
+  },
+  {
+    "line": 330,
+    "text": "行了，以后你这破脑子记不住的事，全归本侵略者替你记着！我可是最会记人的。毕竟我可是要征服世界的！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "大包大揽",
+    "intensity": 3,
+    "file": "wav/L0330.wav",
+    "seconds": 12.265,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "行了，以后你这破脑子记不住的事，全归本侵略者替你记着！我可是最会记人的。毕竟我可是要征服世界的！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头大大咧咧，承诺处放慢放软。最会记人的说得格外认真，停半拍，再拿征服世界掩饰。"
+    }
+  },
+  {
+    "line": 334,
+    "text": "军粮验收完毕。",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "偷吃得手",
+    "intensity": 2,
+    "file": "wav/L0334.wav",
+    "seconds": 2.925,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "军粮验收完毕。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。嘴里还有一口饼干，稍微含混地低声宣布，字尾迅速收掉。"
+    }
+  },
+  {
+    "line": 338,
+    "text": "不过说真的，宿主。既然咱们是正经共犯，光靠口头可不够正规。别的漫画里，搭档之间不都得有个只有两个人知道的规矩或者暗号吗？",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "绕弯邀约",
+    "intensity": 2,
+    "file": "wav/L0338.wav",
+    "seconds": 12.46,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "不过说真的，宿主。既然咱们是正经共犯，光靠口头可不够正规。别的漫画里，搭档之间不都得有个只有两个人知道的规矩或者暗号吗？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先收起玩笑叫一声宿主，停一下。拿漫画举例时语速变快，私密的几个字放轻，问句带期待。"
+    }
+  },
+  {
+    "line": 339,
+    "text": "你定一个！",
+    "chapter": "第一章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "迫不及待",
+    "intensity": 3,
+    "file": "wav/L0339.wav",
+    "seconds": 1.035,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "你定一个！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。轻快抢在他开口前补一句，第一字往前送，最后留出等答案的空白。"
+    }
+  },
+  {
+    "line": 352,
+    "text": "哇！很有老番搭档的感觉嘛！",
+    "chapter": "第一章",
+    "branch": "N4A",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "眼睛发亮",
+    "intensity": 4,
+    "file": "wav/L0352.wav",
+    "seconds": 3.16,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哇！很有老番搭档的感觉嘛！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。哇短而亮，像看到伸过来的拳头。老番两个字带熟悉感，搭档说得开心又亲近。"
+    }
+  },
+  {
+    "line": 353,
+    "text": "以后不许赖床，不许忘了吃饭，还有不许把我卖给对策室！",
+    "chapter": "第一章",
+    "branch": "N4A",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "趁机加码",
+    "intensity": 3,
+    "file": "wav/L0353.wav",
+    "seconds": 6.775,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "以后不许赖床，不许忘了吃饭，还有不许把我卖给对策室！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。前两条一口气数完，还有后悄悄换气，第三条加快塞进去，尾音轻扬装无事发生。"
+    }
+  },
+  {
+    "line": 355,
+    "text": "碰过拳了，反悔是小狗！",
+    "chapter": "第一章",
+    "branch": "N4A",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "抢先盖章",
+    "intensity": 3,
+    "file": "wav/L0355.wav",
+    "seconds": 2.605,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "碰过拳了，反悔是小狗！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像刚碰完拳立刻抢话，前半响亮，后半句带孩子气的得意，笑着落下。"
+    }
+  },
+  {
+    "line": 361,
+    "text": "啊？连个暗号都想不出来吗，看来你也不过如此。",
+    "chapter": "第一章",
+    "branch": "N4B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "误会后取笑",
+    "intensity": 2,
+    "file": "wav/L0361.wav",
+    "seconds": 5.955,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "啊？连个暗号都想不出来吗，看来你也不过如此。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。啊是真的意外，停一下再嫌弃他。尾巴轻飘飘往下落，别提前演出听懂的笑意。"
+    }
+  },
+  {
+    "line": 364,
+    "text": "……等一下！",
+    "chapter": "第一章",
+    "branch": "N4B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "突然转过弯",
+    "intensity": 3,
+    "file": "wav/L0364.wav",
+    "seconds": 1.035,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……等一下！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先愣一拍，等字突然蹦出来，后两个字跟得很快，留住还没想通的疑惑。"
+    }
+  },
+  {
+    "line": 367,
+    "text": "太狡猾了，现世人类的心眼真多！",
+    "chapter": "第一章",
+    "branch": "N4B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "服气又不认",
+    "intensity": 3,
+    "file": "wav/L0367.wav",
+    "seconds": 3.065,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "太狡猾了，现世人类的心眼真多！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。笑着轻轻抱怨，语速快，像打闹时飞快回嘴。一口气说完，句尾马上收住。"
+    }
+  },
+  {
+    "line": 373,
+    "text": "……切，真没劲，现世人类一点配合精神都没有。",
+    "chapter": "第一章",
+    "branch": "N4C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "伸手落空",
+    "intensity": 2,
+    "file": "wav/L0373.wav",
+    "seconds": 5.045,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……切，真没劲，现世人类一点配合精神都没有。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。迟半拍挤出一声切，嘴上嫌弃，声音却越说越低，末尾把气收回去。"
+    }
+  },
+  {
+    "line": 374,
+    "text": "算了，本侵略者大人有大量，回头自己替你补一条算了。",
+    "chapter": "第一章",
+    "branch": "N4C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "自己圆场",
+    "intensity": 3,
+    "file": "wav/L0374.wav",
+    "seconds": 6.935,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "算了，本侵略者大人有大量，回头自己替你补一条算了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。忽然把笑脸挂回声音里，头一个算了说得亮。自己轻轻压低，末一个算了快快带过。"
+    }
+  },
+  {
+    "line": 393,
+    "text": "宿主！你来得正好，本侵略者给你做了点好吃的！",
+    "chapter": "第二章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "献宝",
+    "intensity": 4,
+    "file": "wav/L0393.wav",
+    "seconds": 5.64,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "宿主！你来得正好，本侵略者给你做了点好吃的！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。隔着厨房热情招呼，听见人走近就收小音量，最后几个字藏不住得意。"
+    }
+  },
+  {
+    "line": 398,
+    "text": "使魔呀！按你们的话，劳务派遣的，干完活就遣返，可好用了。……虽然一号把面粉袋掀了，二号分不清盐和糖。",
+    "chapter": "第二章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "得意转心虚",
+    "intensity": 3,
+    "file": "wav/L0398.wav",
+    "seconds": 11.575,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "使魔呀！按你们的话，劳务派遣的，干完活就遣返，可好用了。……虽然一号把面粉袋掀了，二号分不清盐和糖。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头像介绍得力干将，用轻松口语解释。好用了后停一拍，压低声快速交代两桩事故。"
+    }
+  },
+  {
+    "line": 407,
+    "text": "老蹭你早饭吃，传出去像话吗。再说了，一起吃饭才叫家啊。",
+    "chapter": "第二章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "随口交心",
+    "intensity": 2,
+    "file": "wav/L0407.wav",
+    "seconds": 6.715,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "老蹭你早饭吃，传出去像话吗。再说了，一起吃饭才叫家啊。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。一边忙着一边随口搭话，第一句有点不好意思。后半句像在说再平常不过的事，语气温暖，不要煽情。"
+    }
+  },
+  {
+    "line": 408,
+    "text": "今天本侵略者亲自出马，肯定能做出完美版！",
+    "chapter": "第二章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "赶紧振作",
+    "intensity": 4,
+    "file": "wav/L0408.wav",
+    "seconds": 4.59,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "今天本侵略者亲自出马，肯定能做出完美版！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。紧接上一句提亮嗓音，宣布自己上场，肯定后越说越有把握，末尾干脆。"
+    }
+  },
+  {
+    "line": 424,
+    "text": "哇！",
+    "chapter": "第二章",
+    "branch": "N5A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "踩滑惊呼",
+    "intensity": 4,
+    "file": "wav/L0424.wav",
+    "seconds": 0.81,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哇！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。短促吸气，音高突然上窜又截断，只发一声，不拖成长叫。"
+    }
+  },
+  {
+    "line": 426,
+    "text": "咳！地面摩擦力异常，绝不是本侵略者站不稳！",
+    "chapter": "第二章",
+    "branch": "N5A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "一本正经甩锅",
+    "intensity": 3,
+    "file": "wav/L0426.wav",
+    "seconds": 6.225,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "咳！地面摩擦力异常，绝不是本侵略者站不稳！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。刚站稳，急咳一下装镇定，故意把术语说慢。后半段着急撇清，越说越快。"
+    }
+  },
+  {
+    "line": 434,
+    "text": "喂！都什么时候了你还拍照？！",
+    "chapter": "第二章",
+    "branch": "N5B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "抓到偷拍",
+    "intensity": 4,
+    "file": "wav/L0434.wav",
+    "seconds": 3.03,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "喂！都什么时候了你还拍照？！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。喂先叫住他，后面紧接着一口气说完。最后三字又气又不可置信地上挑。"
+    }
+  },
+  {
+    "line": 438,
+    "text": "哼，算你识相！照片回头必须删掉啊！",
+    "chapter": "第二章",
+    "branch": "N5B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "嘴硬和好",
+    "intensity": 3,
+    "file": "wav/L0438.wav",
+    "seconds": 3.665,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哼，算你识相！照片回头必须删掉啊！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。哼只是做样子，前句已经有笑意。忽然想起照片，顿一下，特意摆出严厉口吻叮嘱。"
+    }
+  },
+  {
+    "line": 447,
+    "text": "……哦。知道啦，我马上弄干净。",
+    "chapter": "第二章",
+    "branch": "N5C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "被泼冷水",
+    "intensity": 2,
+    "file": "wav/L0447.wav",
+    "seconds": 2.61,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……哦。知道啦，我马上弄干净。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。刚才还高高兴兴，一下被泼了冷水。哦说得短而轻，停一下，忍住委屈小声答应，不撒娇。"
+    }
+  },
+  {
+    "line": 455,
+    "text": "能吃的，就是有点黑",
+    "chapter": "第二章",
+    "branch": "N5C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "小心递盘",
+    "intensity": 1,
+    "file": "wav/L0455.wav",
+    "seconds": 2.485,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "能吃的，就是有点黑。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。试探地小声保证，停一下看他反应。后半句越来越轻，黑字短短收掉。"
+    }
+  },
+  {
+    "line": 460,
+    "text": "外焦里嫩，厨房征服哒！",
+    "chapter": "第二章",
+    "branch": "N5A/B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "给焦炭授勋",
+    "intensity": 4,
+    "file": "wav/L0460.wav",
+    "seconds": 2.94,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "外焦里嫩，厨房征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。郑重其事报菜名，四个字咬得圆。停半拍，压住笑昂起头喊口号。"
+    }
+  },
+  {
+    "line": 493,
+    "text": "……早安。厨房昨晚全擦干净了，没熏响报警器。",
+    "chapter": "第三章",
+    "branch": "N5C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "拘谨报到",
+    "intensity": 1,
+    "file": "wav/L0493.wav",
+    "seconds": 5.815,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……早安。厨房昨晚全擦干净了，没熏响报警器。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。轻声试着打招呼，停一下等回应。没等到就赶紧汇报，末句更小声，别带撒娇腔。"
+    }
+  },
+  {
+    "line": 498,
+    "text": "……嗯。",
+    "chapter": "第三章",
+    "branch": "N5C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "悄悄松动",
+    "intensity": 1,
+    "file": "wav/L0498.wav",
+    "seconds": 0.52,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "嗯。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。轻轻闭嘴用鼻音应一声，委屈刚缓过来，短促低声地表示答应，嘴唇不要张开。"
+    }
+  },
+  {
+    "line": 511,
+    "text": "胡、胡说！谁稀罕你那点军费！我是来删昨晚那张黑历史照的！什么叫腾空劈叉，有损本侵略者光辉形象！",
+    "chapter": "第三章",
+    "branch": "N5B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "被抓现行",
+    "intensity": 4,
+    "file": "wav/L0511.wav",
+    "seconds": 11.09,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "胡、胡说！谁稀罕你那点军费！我是来删昨晚那张黑历史照的！什么叫腾空劈叉，有损本侵略者光辉形象！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头卡一下马上提速，急着交代来意。腾空劈叉念得既羞又气，最后端起架子抗议。"
+    }
+  },
+  {
+    "line": 514,
+    "text": "还给我！！",
+    "chapter": "第三章",
+    "branch": "N5B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "扑上去抢",
+    "intensity": 5,
+    "file": "wav/L0514.wav",
+    "seconds": 1.13,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "还给我！！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。短促爆发，像一把伸手去抢，第一字高而有力，末字立即收住，不尖叫拖音。"
+    }
+  },
+  {
+    "line": 517,
+    "text": "我、我只是想用你手机搜一下正宗烤点心怎么控盐！顺便把昨晚糊底那口锅藏起来——才不是心虚！",
+    "chapter": "第三章",
+    "branch": "N5A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "越解释越露馅",
+    "intensity": 4,
+    "file": "wav/L0517.wav",
+    "seconds": 8.45,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "我、我只是想用你手机搜一下正宗烤点心怎么控盐！顺便把昨晚糊底那口锅藏起来——才不是心虚！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。结巴一次，认真解释控盐。顺便压低声线飞快带过，藏起来后突然刹住，再拔高否认。"
+    }
+  },
+  {
+    "line": 520,
+    "text": "少废话！不许看！",
+    "chapter": "第三章",
+    "branch": "N5A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "挡住证据",
+    "intensity": 4,
+    "file": "wav/L0520.wav",
+    "seconds": 1.86,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "少废话！不许看！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。两句像两下急促的拦截，第一句快，第二句咬紧，带点慌张的羞恼。"
+    }
+  },
+  {
+    "line": 529,
+    "text": "这行数字太小了，没气势！全改成红字加粗八十号，让敌方总监一打开就腿软！",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "热心瞎指挥",
+    "intensity": 4,
+    "file": "wav/L0529.wav",
+    "seconds": 7.94,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "这行数字太小了，没气势！全改成红字加粗八十号，让敌方总监一打开就腿软！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头像在挑作战图的毛病，停一拍，兴奋地开出荒唐方案，最后得意地想象结果。"
+    }
+  },
+  {
+    "line": 541,
+    "text": "阳台妖风太大，吹的！",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "掩饰异样",
+    "intensity": 3,
+    "file": "wav/L0541.wav",
+    "seconds": 2.525,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "阳台妖风太大，吹的！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。立刻随口找理由，太大后心虚地断一下，补上两个字马上收声，别演成玩笑。"
+    }
+  },
+  {
+    "line": 552,
+    "text": "感觉你快改完的时候泡的。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "习以为常",
+    "intensity": 1,
+    "file": "wav/L0552.wav",
+    "seconds": 2.3,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "感觉你快改完的时候泡的。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。放松地随口一答，像下巴搁在抱枕上，轻轻连着说完，不邀功。"
+    }
+  },
+  {
+    "line": 557,
+    "text": "哼，宿主的情报本侵略者当然门儿清！",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "小小骄傲",
+    "intensity": 3,
+    "file": "wav/L0557.wav",
+    "seconds": 3.835,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哼，宿主的情报本侵略者当然门儿清！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。哼声很轻，嘴角先翘起来。中间故作威风，末尾俏皮扬一下，仍是夜里的室内音量。"
+    }
+  },
+  {
+    "line": 566,
+    "text": "才不怕！",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "条件反射",
+    "intensity": 3,
+    "file": "wav/L0566.wav",
+    "seconds": 1.57,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "才不怕！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。抢在对方问完后立刻顶回去，开头硬，怕字短断，别补笑声。"
+    }
+  },
+  {
+    "line": 570,
+    "text": "……只是不喜欢黑漆漆的、一直往下掉的感觉。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "漏出恐惧",
+    "intensity": 1,
+    "file": "wav/L0570.wav",
+    "seconds": 5.75,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……只是不喜欢黑漆漆的、一直往下掉的感觉。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。隔一拍才小声补充，黑漆漆的后轻换气，一直稍拉长，音高跟着往下走。"
+    }
+  },
+  {
+    "line": 574,
+    "text": "其实刚掉进这边的时候，我以为自己撑不过第一天。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "试着坦白",
+    "intensity": 2,
+    "file": "wav/L0574.wav",
+    "seconds": 6.515,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "其实刚掉进这边的时候，我以为自己撑不过第一天。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。低声平静开口，像终于决定说出来。我以为之前短停，最后三个字轻轻落稳。"
+    }
+  },
+  {
+    "line": 575,
+    "text": "碎着穿过那堵墙的时候，和我一起裂开的好多片，根本没人接住，半空中就化掉了。留在老家那边的人，融进“大家”之后倒是再也不怕消失了，她们笑得可轻松了。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "回忆碎裂",
+    "intensity": 2,
+    "file": "wav/L0575.wav",
+    "seconds": 14.905,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "碎着穿过那堵墙的时候，和我一起裂开的好多片，根本没人接住，半空中就化掉了。留在老家那边的人，融进“大家”之后倒是再也不怕消失了，她们笑得可轻松了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。贴近低声讲，没人接住压住气，化掉了后换一口气。说到她们时放缓，末句带一点苦涩的羡慕，不哭喊。"
+    }
+  },
+  {
+    "line": 579,
+    "text": "我不想变成“大家”，所以我逃过来了。可过来之后才发现，我忘记了好多好多东西。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "固执转茫然",
+    "intensity": 2,
+    "file": "wav/L0579.wav",
+    "seconds": 10.245,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "我不想变成“大家”，所以我逃过来了。可过来之后才发现，我忘记了好多好多东西。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。第一句轻而坚定，过来了后停一下。第二句越说越没底，两个好多一明一暗，最后落空。"
+    }
+  },
+  {
+    "line": 585,
+    "text": "……喂，宿主。你每天上班已经那么累了，连前天吃过什么都懒得记。我赖在你家天天吵你……",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "鼓起勇气",
+    "intensity": 1,
+    "file": "wav/L0585.wav",
+    "seconds": 9.715,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……喂，宿主。你每天上班已经那么累了，连前天吃过什么都懒得记。我赖在你家天天吵你……",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。轻声叫住宿主，等他看过来。说到上班带一点心疼，最后几个字慢下来，句尾悬着接下一句。"
+    }
+  },
+  {
+    "line": 586,
+    "text": "你有没有觉得，其实没有我，你一个人清清静静划手机，反而轻松得多啊？",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "害怕听到答案",
+    "intensity": 2,
+    "file": "wav/L0586.wav",
+    "seconds": 7.23,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "你有没有觉得，其实没有我，你一个人清清静静划手机，反而轻松得多啊？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像怕问出口就会被讨厌，声音很轻，前半句说得犹豫，后半句挤出一点若无其事的笑，结尾轻轻试探。"
+    }
+  },
+  {
+    "line": 591,
+    "text": "跟我一样掉进这边的，大概还有好多吧。说不定别人家的也叫林悠怡。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "假设被替代",
+    "intensity": 1,
+    "file": "wav/L0591.wav",
+    "seconds": 7.015,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "跟我一样掉进这边的，大概还有好多吧。说不定别人家的也叫林悠怡。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像等不到回答才又开口，第一句努力说得平常。第二句放缓，把自己的全名念得很轻。"
+    }
+  },
+  {
+    "line": 592,
+    "text": "但记得你的，只有我这一个。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "轻声认定",
+    "intensity": 2,
+    "file": "wav/L0592.wav",
+    "seconds": 2.505,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "但记得你的，只有我这一个。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。贴近对方轻声说，平静、亲密，稍带鼻音。前半句慢一点，停一小拍，后半句很笃定，最后轻轻落下，别哭。"
+    }
+  },
+  {
+    "line": 605,
+    "text": "废、废话！第一天不就说过记住很重要吗！你敢把我忘掉试试看！",
+    "chapter": "第三章",
+    "branch": "N6A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "红着脸反扑",
+    "intensity": 4,
+    "file": "wav/L0605.wav",
+    "seconds": 6.53,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "废、废话！第一天不就说过记住很重要吗！你敢把我忘掉试试看！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像抱枕遮着半张脸，慌得结巴一下，急忙拿第一天的话顶回去。最后佯凶，声音越说越软。"
+    }
+  },
+  {
+    "line": 607,
+    "text": "这还差不多。",
+    "chapter": "第三章",
+    "branch": "N6A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "偷偷满意",
+    "intensity": 1,
+    "file": "wav/L0607.wav",
+    "seconds": 2.4,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "这还差不多。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。压住笑，低声咕哝一小句，尾音放松往下落，不要摆出居高临下的腔调。"
+    }
+  },
+  {
+    "line": 609,
+    "text": "刚才还以为你要拿‘太晚了’敷衍我呢。",
+    "chapter": "第三章",
+    "branch": "N6A · 停留C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "虚惊后嘀咕",
+    "intensity": 2,
+    "file": "wav/L0609.wav",
+    "seconds": 3.205,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "刚才还以为你要拿‘太晚了’敷衍我呢。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。贴着抱枕小声埋怨，引用的三个字模仿一下他，末尾带松口气的轻笑意。"
+    }
+  },
+  {
+    "line": 613,
+    "text": "……刚才支吾了半天，其实心里也嘀咕过吧？算了，不问了。",
+    "chapter": "第三章",
+    "branch": "N6A · 犹豫",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "没敢追问",
+    "intensity": 2,
+    "file": "wav/L0613.wav",
+    "seconds": 6.795,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "刚才支吾了半天，其实心里也嘀咕过吧？算了，不问了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。犹豫着轻声追问，前半句话一口气很快说完。等了一瞬间，又有点失落地自己收回来，别加语气词。"
+    }
+  },
+  {
+    "line": 621,
+    "text": "什么叫难得说人话！本侵略者句句都是真理！……不过这毯子挺暖和的，今晚征用了！",
+    "chapter": "第三章",
+    "branch": "N6B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "顶嘴转依恋",
+    "intensity": 3,
+    "file": "wav/L0621.wav",
+    "seconds": 8.365,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "什么叫难得说人话！本侵略者句句都是真理！……不过这毯子挺暖和的，今晚征用了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。先急着反驳，真理后停一下，像忽然被温暖裹住。放软嗓音，最后半句再装模作样发号施令。"
+    }
+  },
+  {
+    "line": 625,
+    "text": "刚才还以为你要打发我赶紧睡呢。",
+    "chapter": "第三章",
+    "branch": "N6B · 停留C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "隔毯打趣",
+    "intensity": 2,
+    "file": "wav/L0625.wav",
+    "seconds": 4.08,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "刚才还以为你要打发我赶紧睡呢。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像从毯子后面探出头，声音闷一点，轻轻揶揄他，句末带笑，别读成控诉。"
+    }
+  },
+  {
+    "line": 628,
+    "text": "……你刚才犹豫了一下吧？行了，困了就早点睡吧。",
+    "chapter": "第三章",
+    "branch": "N6B · 犹豫",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "把话让回去",
+    "intensity": 2,
+    "file": "wav/L0628.wav",
+    "seconds": 7.415,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……你刚才犹豫了一下吧？行了，困了就早点睡吧。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。声音放低，犹豫两字慢一点，问完只等很短一下。后句温柔地替他结束谈话，尾音落下。"
+    }
+  },
+  {
+    "line": 636,
+    "text": "也是哦！本侵略者刚才差点走文艺路线了，太掉价！睡吧睡吧！",
+    "chapter": "第三章",
+    "branch": "N6C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "强颜收场",
+    "intensity": 3,
+    "file": "wav/L0636.wav",
+    "seconds": 6.385,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "也是哦！本侵略者刚才差点走文艺路线了，太掉价！睡吧睡吧！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。第一句答得过分轻快，紧接着自嘲。两个睡吧越说越快，第二个忽然没了笑意，不抽泣。"
+    }
+  },
+  {
+    "line": 644,
+    "text": "……宿主，我这阵力气用得差不多了喵。",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "困意漏馅",
+    "intensity": 1,
+    "file": "wav/L0644.wav",
+    "seconds": 6.385,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……宿主，我这阵力气用得差不多了喵。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像刚打完哈欠，声音松软，越说越困，最后的喵自然滑出来，很轻很短，不刻意卖萌。"
+    }
+  },
+  {
+    "line": 652,
+    "text": "……吵什么啦，只是没电了关机省电而已……明早充完电就回来，不许动我战报本……",
+    "chapter": "第三章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "困得仍在安抚",
+    "intensity": 1,
+    "file": "wav/L0652.wav",
+    "seconds": 8.225,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……吵什么啦，只是没电了关机省电而已……明早充完电就回来，不许动我战报本……",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。细小困倦的声音，省电而已后歇一口气，明早稍稍提亮给他保证，最后嘟囔着睡过去。"
+    }
+  },
+  {
+    "line": 800,
+    "text": "喂！笨蛋宿主！睁眼看看我，别睡了——",
+    "chapter": "第四章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "拼命唤醒",
+    "intensity": 5,
+    "file": "wav/L0800.wav",
+    "seconds": 3.67,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "喂，笨蛋宿主！睁眼看看我，别睡了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。跑过来一把揪住他的衣领，慌得一口气急急喊醒他。声音发紧，用力、急切、语速很快，最后三个字短促，在半途收住。"
+    }
+  },
+  {
+    "line": 873,
+    "text": "……那咱们碰过拳的事，你也没忘？",
+    "chapter": "第四章",
+    "branch": "N4A",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "伸拳求证",
+    "intensity": 2,
+    "file": "wav/L0873.wav",
+    "seconds": 5.625,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……那咱们碰过拳的事，你也没忘？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。红着眼眶小声试探，碰过拳说得温暖清晰，停一下，最后轻轻上扬，等他回应。"
+    }
+  },
+  {
+    "line": 878,
+    "text": "……那你连咱俩的暗号还记得吗？",
+    "chapter": "第四章",
+    "branch": "N4B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "含泪试探",
+    "intensity": 2,
+    "file": "wav/L0878.wav",
+    "seconds": 3.42,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "那你连咱俩的暗号，还记得吗？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。几乎是耳语，刚忍住了眼泪，吸口气小声问他。说到暗号有一点犹豫，尾音微微上扬，期待他能接住，别拖长。"
+    }
+  },
+  {
+    "line": 881,
+    "text": "你这笨蛋真忘了！",
+    "chapter": "第四章",
+    "branch": "N4B",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "含泪装凶",
+    "intensity": 3,
+    "file": "wav/L0881.wav",
+    "seconds": 2.85,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "你这笨蛋，真忘了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。已经听懂他的玩笑，刚松口气，忍着笑亲昵地嗔他。前半句故意装凶，略停一下，后半句笑意漏出来，短促上扬，绝不是真生气。"
+    }
+  },
+  {
+    "line": 883,
+    "text": "……那我们之间，还有什么只属于两个人的约定吗？",
+    "chapter": "第四章",
+    "branch": "N4C",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "慌忙搜寻",
+    "intensity": 1,
+    "file": "wav/L0883.wav",
+    "seconds": 5.855,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "……那我们之间，还有什么只属于两个人的约定吗？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。声音微颤，前面问得急，想不到例子就慢下来。约定两个字轻轻试探，结尾不敢用力。"
+    }
+  },
+  {
+    "line": 907,
+    "text": "我碎着过来，疼得要死，也知道回不去了。",
+    "chapter": "第四章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "坦然承认",
+    "intensity": 2,
+    "file": "wav/L0907.wav",
+    "seconds": 6.365,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "我碎着过来，疼得要死，也知道回不去了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。不用平时的俏皮腔，气息虚但字要稳，疼得要死直说不渲染，后半句放慢，平静落下。"
+    }
+  },
+  {
+    "line": 908,
+    "text": "可要是你也觉得吵闹比清静好……抓紧我，回家了。",
+    "chapter": "第四章",
+    "branch": "共通",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "伸手邀请",
+    "intensity": 3,
+    "file": "wav/L0908.wav",
+    "seconds": 6.11,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "可要是你也觉得吵闹比清静好……抓紧我，回家了。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。靠近轻声问，前半句像还怕他不愿意，停一拍。抓紧我说得短而坚定，回家了像平时招呼他一样温柔自然。"
+    }
+  },
+  {
+    "line": 927,
+    "text": "谁跟你互相利用啊笨蛋宿主",
+    "chapter": "第四章",
+    "branch": "N8A · 未犹豫",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "哽着笑回嘴",
+    "intensity": 4,
+    "file": "wav/L0927.wav",
+    "seconds": 2.79,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "谁跟你互相利用啊，笨蛋宿主！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像突然被对方逗得想哭又想笑，开头用力反驳，后半句一口气贴近，笨蛋宿主带笑收住。"
+    }
+  },
+  {
+    "line": 956,
+    "text": "笨蛋宿主……你可真重啊，拽得本侵略者胳膊都要断了……",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "脱力后的庆幸",
+    "intensity": 1,
+    "file": "wav/L0956.wav",
+    "seconds": 8.165,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "笨蛋宿主……你可真重啊，拽得本侵略者胳膊都要断了……",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。喘匀一点才开口，叫完人先歇一口气，半笑着埋怨他太重，最后几个字没力气了，慢慢散掉。"
+    }
+  },
+  {
+    "line": 960,
+    "text": "……噩梦征服……哒。",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "最后一点得意",
+    "intensity": 1,
+    "file": "wav/L0960.wav",
+    "seconds": 3.3,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "噩梦征服，哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。累得没有力气，还是有点小得意。小声念出胜利口号，咬字清楚，最后一个哒字轻快短促。"
+    }
+  },
+  {
+    "line": 972,
+    "text": "才不写那些。",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "藏起认真",
+    "intensity": 2,
+    "file": "wav/L0972.wav",
+    "seconds": 1.915,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "才不写那些。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。恢复普通说话的气力，头也不抬地小声回一句，开头稍硬，尾音低低落下。"
+    }
+  },
+  {
+    "line": 976,
+    "text": "世界太大了，到处跑费力气。万一我一走开，你这笨蛋又迷迷糊糊被别人拐跑了怎么办。",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "绕弯挽留",
+    "intensity": 2,
+    "file": "wav/L0976.wav",
+    "seconds": 8.565,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "世界太大了，到处跑费力气。万一我一走开，你这笨蛋又迷迷糊糊被别人拐跑了怎么办。",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。像低头写字时随口找借口，前句慢悠悠。万一后越说越快，说到被拐跑时放软，结尾低低嘟囔。"
+    }
+  },
+  {
+    "line": 980,
+    "text": "作战纲要改了。以后战报只写给你看，把你占领在我这边——宿主征服哒！",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "只对一人宣布",
+    "intensity": 3,
+    "file": "wav/L0980.wav",
+    "seconds": 8.685,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "作战纲要改了。以后战报只写给你看，把你占领在我这边——宿主征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。开头像宣读命令，中间忽然贴近放轻。短停再用熟悉的胜利节奏，宿主说得亲昵，哒又轻又暖，不喊。"
+    }
+  },
+  {
+    "line": 987,
+    "text": "……看什么看！",
+    "chapter": "结局A 《只占领这一个》",
+    "branch": "结局A",
+    "main": true,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "被撞破心思",
+    "intensity": 3,
+    "file": "wav/L0987.wav",
+    "seconds": 1.515,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "看什么看！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。被喜欢的人看穿了心思，害羞地瞪他一眼，小声嗔怪一句。语速稍快，每个字都咬字清晰，带一点笑意。"
+    }
+  },
+  {
+    "line": 1034,
+    "text": "起床起床起床！敌方早高峰部队已经兵临城下，宿主再不起床今天就要全线失守了！",
+    "chapter": "结局B 《0.0002%》",
+    "branch": "结局B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "重演叫早",
+    "intensity": 4,
+    "file": "wav/L1034.wav",
+    "seconds": 8.52,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "起床起床起床！敌方早高峰部队已经兵临城下，宿主再不起床今天就要全线失守了！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。三声起床由远到近，复现第一次叫早的快节奏，第三声透出笑意。一气报完军情，响亮又熟悉。"
+    }
+  },
+  {
+    "line": 1041,
+    "text": "本侵略者满血归来！进度翻倍——世界征服哒！",
+    "chapter": "结局B 《0.0002%》",
+    "branch": "结局B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "满血归队",
+    "intensity": 5,
+    "file": "wav/L1041.wav",
+    "seconds": 5.65,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "本侵略者满血归来！进度翻倍——世界征服哒！",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。站稳后亮堂堂宣布归来，进度翻倍四字格外郑重，停一拍，像初见那样痛快喊完口号。"
+    }
+  },
+  {
+    "line": 1046,
+    "text": "哼，这才像话！这三天没趁我不在又忘了自己吃啥吧？",
+    "chapter": "结局B 《0.0002%》",
+    "branch": "结局B",
+    "main": false,
+    "speaker": "林悠怡",
+    "label": "林悠怡",
+    "emotion": "装作例行查岗",
+    "intensity": 2,
+    "file": "wav/L1046.wav",
+    "seconds": 6.545,
+    "voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+    "model": "qwen-audio-3.0-tts-plus",
+    "input": {
+      "text": "哼，这才像话！这三天没趁我不在又忘了自己吃啥吧？",
+      "instruction": "自然口语普通话，像面对面接对方的话，不要朗诵。轻哼一声接下欢迎，短暂停一下，后一句把语调放低放近，像家常问候，最后等他说没忘。"
+    }
+  }
+]

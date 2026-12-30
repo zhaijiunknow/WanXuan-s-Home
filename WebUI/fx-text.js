@@ -10,13 +10,16 @@
 
    效果（中文名和英文名都认）：
 
-     颜色    红 red     蓝 blue     金 gold     灰 dim
+     颜色    红 red     蓝 blue     金 gold     紫 violet    灰 dim
      轻重    重 big     轻 small
      动      抖 shake   急促的抖（生气、惊吓）
              颤 tremble 缓慢的抖（压着的情绪；参考《杀戮尖塔》事件文本）
              波 wave    上下起伏（轻松、哼着说）
              渗 bleed   一个字一个字慢慢变红，变完就停住
-             —— 抖 / 颤 / 波 都是在挪位置，同一段文字只能用一种
+             敲 stamp   落字时轻弹一次
+             亮 glint   从原墨色晕亮一次，落到指定颜色（如 {蓝+亮|四芒星}）
+             划 strike  在短语上划一道斜线（如 {划|占领全世界}）
+             —— 抖 / 颤 / 波 / 敲 都是在挪位置，同一段文字只能用一种
      节奏    慢 slow    打字机打到这里放慢（只在对话里有意义）
      可交互  注 note    光标停上去浮出一句说明：{注=说明|文字}
              触 tap     可以点的文字：{触=名字|文字}，点了会在它身上派发 fxtap 事件，
@@ -44,7 +47,9 @@
     '红': 'red', 'red': 'red', '蓝': 'blue', 'blue': 'blue', '金': 'gold', 'gold': 'gold', '灰': 'dim', 'dim': 'dim',
     '重': 'big', 'big': 'big', '轻': 'small', 'small': 'small',
     '抖': 'shake', 'shake': 'shake', '颤': 'tremble', 'tremble': 'tremble', '波': 'wave', 'wave': 'wave',
-    '渗': 'bleed', 'bleed': 'bleed',
+    '紫': 'violet', 'violet': 'violet',
+    '渗': 'bleed', 'bleed': 'bleed', '敲': 'stamp', 'stamp': 'stamp',
+    '亮': 'glint', 'glint': 'glint', '划': 'strike', 'strike': 'strike',
     '慢': 'slow', 'slow': 'slow',
     '注': 'note', 'note': 'note', '触': 'tap', 'tap': 'tap'
   };
@@ -63,6 +68,12 @@
     },
     wave: function (i) {
       return 'fx-wave 1.5s ease-in-out ' + (-(i * 0.11) % 1.5).toFixed(2) + 's infinite';
+    },
+    stamp: function (i, run) {
+      return 'fx-stamp .29s ease-out ' + Math.min(run * 24, 96) + 'ms both';
+    },
+    glint: function (i, run) {
+      return 'fx-glint .78s ease-in-out ' + Math.min(run * 38, 190) + 'ms both';
     },
     bleed: function (i, run) {
       return 'fx-bleed 1.6s ease-out ' + (0.25 + run * 0.16).toFixed(2) + 's both';
@@ -141,15 +152,15 @@
             for (key in ctx.args) { args[key] = ctx.args[key]; }
             for (key in head.args) { args[key] = head.args[key]; }
 
-            var interactive = head.fx.indexOf('note') >= 0 || head.fx.indexOf('tap') >= 0;
+            var grouped = head.fx.some(function (name) { return name === 'note' || name === 'tap' || name === 'strike'; });
 
             at = walk(head.next, {
               fx: fx,
               args: args,
-              cls: fx.filter(function (name) { return name !== 'slow' && name !== 'note' && name !== 'tap'; })
+              cls: fx.filter(function (name) { return name !== 'slow' && name !== 'note' && name !== 'tap' && name !== 'strike'; })
                 .map(function (name) { return 'fx-' + name; }).join(' '),
               slow: fx.indexOf('slow') >= 0,
-              gid: interactive ? nextGroup++ : ctx.gid,
+              gid: grouped ? nextGroup++ : ctx.gid,
               count: 0
             }, depth + 1);
             continue;
@@ -194,7 +205,7 @@
     var chars = parsed.chars;
     var shown = 0;
     var tail = null;     // 末尾那个纯文字节点，没效果的字直接接在它后面
-    var group = null;    // 正在往里填的那个可交互的壳
+    var group = null;    // 正在填入的整段标记（注、触、划）
 
     element.textContent = '';
 
@@ -214,6 +225,7 @@
         node.tabIndex = 0;
       }
 
+      if (c.fx.indexOf('strike') >= 0) { node.classList.add('fx-strike'); }
       return node;
     }
 

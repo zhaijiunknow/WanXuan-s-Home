@@ -2,6 +2,21 @@
 
 用 HTML/CSS 做的界面。放在 `Assets` 之外，Unity 不会导入它。
 
+## 目前的主线：《喵宇宙》
+
+- 桌面拿笔点右页或直接打开 `WebUI/index.html`，默认从《喵宇宙》序章开始。新存档步骤 ID 带 `miao:` 前缀；无前缀的 Unity 旧档仍读《谁的家》。下文中关于旧版导出和剧本的说明不适用于当前主线。
+- 在工程根目录运行 `node WebUI/tools/build-story.js`，再运行 `node WebUI/tools/sim-story.js`。前者读取 `喵宇宙剧本/剧本.txt`，生成主线和序章样本，也从 `新剧本.txt` 生成旧档用的 `story.legacy.js`。不要手改生成物。场景、表情、嵌入旁白的对白按原稿行号对应，增删行时同步更新 `tools/miao-story.js`。
+- 浏览器预览 `?goto=N1-2` 看暗号约定，`?goto=L0878` 看回收，`?story=legacy` 预览旧剧本。游戏不使用角色配音，构建无需语音素材。
+- 演出预览：`?goto=L0592` 雨夜近景、`?goto=L0646` 蓝星、`?goto=N4-2` 限时裂口、`?goto=end-A` 战报。`tools/miao-story.js` 按原文行号指定 `gesture`（单次动作）、`shot`（景别）、`beat`（字间停顿）和光效；`miao-stage.js` 管网页特效。立绘表情和机位须在 Unity 的 MainRoom 里看，由 `Assets/Scripts/UI/MiaoActing.cs` 控制。读档直接还原景别和表情，不重放短动作。
+- Unity 实景：`room` 由 `MiaoRoom.cs` 调主相机和灯光，设置页的茶杯镜头优先；`look` 由 `MiaoWardrobe.cs` 切换原版 `yui-sister`（居家、雨夜）、`yui-origin`（出征、书桌）、`yui-lolita`（厨房、梦境），不重染、不拆配件。`motion` 取自 `Assets/Resources/MiaoMotionBank.asset` 引用的 motion3，三套模型共用头身、手部和耳朵参数。新增动作后把原文件拖入该资源的 motions，并运行模拟检查引用。`?goto=L0030`、`L0232`、`L0424` 可定位三套；读档不重演动作，测试抬手请从上一句翻入。
+- 文字演出：`tools/miao-story.js` 的 `ink` 按原稿行号标出短语，必须唯一匹配，不能改台词。`?goto=L0529` 看红笔重音，`L0879` 看停顿后落字（敲），`L0646` 看蓝星晕亮（亮），`L0974` 看铅笔划线（划）。回看、快进、读档和关闭文字动效时直接显示落墨后的样子。
+- 镜头走位：在 Unity 里从 `L0018`、`L1002` 或 `L1054` 往下翻，`walkSeconds` 指定走向玄关的时长；`MiaoWalk.cs` 的曲线路径按 MainRoom 两扇移门的开口布置。自动播放等镜头停稳，手动翻页不锁输入。换日、进梦和跨墙换机位先淡出，读档、快进和减少动态直接落到目标位置。
+- 音效：`tools/miao-story.js` 的 `sounds` 用原稿行号和短语首字定位，敲门逐个「咚」触发；Unity 的脚步随镜头落地。`miao-sound.js` 在 Unity 里交给 `MiaoSounds.cs`，本地直接打开页面则试听同一套 WAV。点击页面后从 `?goto=L0005` 往下翻听敲门，`L0878` 听暗号回收，`L0562` 听雷雨。雨声跨页连续；读档不回放短音，快进静音。
+- 音效源文件在 `Assets/Resources/MiaoSfx/`，已随工程提供。只有重新合成时才需要在工程根目录运行 `python Tools/miao-sfx.py`（NumPy、SciPy）。
+- 配乐：`tools/miao-story.js` 的 `score` 依原稿行号选曲，第三列是局部音量，空曲名表示留白。`?goto=L0562` 听钢琴与窗雨，`L0592` 只听雨声，`L0878` 从暗号停顿听到主题回归。音乐跟设置里的「音乐」走，同曲连续播放，换曲交叉淡化；快进静音，读档从对应曲头淡入。
+- 配乐已放在 `Assets/Resources/MiaoMusic/`（立体声 Vorbis，Unity 压缩驻留）。仅重做音乐时才需要运行 `python Tools/miao-music.py`（NumPy、SciPy、SoundFile）。
+- 试玩判定：N1 暂定 12 秒超时按 C；N8 放手或 18 秒超时进 D。抓住她后，若 N7 选 B 或约定、雨夜两个锚点全失则进 C，否则两个都在进 A，只留一个进 B。N4、N6 各选 A/B 算保留对应锚点。`A A C B A A A A` 走暗号分支到《只占领这一个》。
+
 ## 目录结构：三套界面，两套页面
 
 **主菜单和游戏界面是两个场景，因此也是两套互不加载的页面。**

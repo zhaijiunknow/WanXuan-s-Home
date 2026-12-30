@@ -418,3 +418,5 @@ body.reading #dialogue-layer { opacity: 0; pointer-events: none; }
 
 /* 「这一页还是空的」「还没有记过什么」：有内容时不显示。 */
 #log-empty.hidden, #book-empty.hidden { display: none; }
+
+#dialogue-text.dense { font-size:35px; letter-spacing:2px; }

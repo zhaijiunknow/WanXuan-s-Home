@@ -1,0 +1,16 @@
+{
+  "gateway": "N.E.K.O 千问 Token Plan",
+  "model": "qwen-audio-3.0-tts-plus",
+  "input.voice": "cosyvoice-v3.5-plus-wanxuanbl-d183e78555564deca25b3f9180dbe83a",
+  "sample_rate": 24000,
+  "lines": [
+    99,
+    592,
+    878,
+    881,
+    987
+  ],
+  "punctuation": {
+    "881": "你这笨蛋，真忘了！"
+  }
+}
